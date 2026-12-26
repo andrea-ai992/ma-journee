@@ -102,6 +102,21 @@ function put(c,id,o){if(!ready)return;if(o===null)delete S[c][id];else S[c][id]=
   else{pend[c+'/'+id]=o;for(const k in pend)flush(k)}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const L=c=>Object.entries(S[c]).map(([id,o])=>({...o,id})),strip=({id,...o})=>o;
+// ---- mise à jour automatique
+const VER='e7b2ca616550';
+const MAJ=(()=>{const K='ma-journee-maj',born=Date.now();let next='',last=0,busy=false;
+  const mem=()=>{try{return JSON.parse(sessionStorage.getItem(K))||{}}catch{return{}}};
+  const free=()=>!typing()&&!$('dlg').open&&!U.draft&&!U.pre&&(S.prefs.main?.begun||Date.now()-born<4000);
+  function use(){if(!next||!free())return;const m=mem(),seen=m.seen||[];
+    // Une même version n'est tentée qu'une fois par ouverture, pour ne jamais recharger en boucle.
+    if(seen.includes(next)){next='';return}
+    try{sessionStorage.setItem(K,JSON.stringify({seen:[...seen,next],tab:U.tab,done:1}))}catch{return}location.reload()}
+  async function look(){if(next)return use();if(busy||!navigator.onLine||Date.now()-last<15000)return;busy=true;last=Date.now();
+    try{const q=await fetch('./',{cache:'no-cache'});if(q.ok){const v=(await q.text()).match(/const VER='([0-9a-f]{12})'/)?.[1];if(v&&v!==VER&&!(mem().seen||[]).includes(v))next=v}}catch{}finally{busy=false}use()}
+  return{start(){const m=mem();if(m.done){try{sessionStorage.setItem(K,JSON.stringify({seen:m.seen}))}catch{}if(m.seen?.at(-1)===VER){const t='Appli mise à jour.';say(t);setTimeout(()=>{if($('msg').textContent===t)say('')},4000)}}
+      look();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')look()});addEventListener('pageshow',e=>{if(e.persisted)look()});addEventListener('online',look);
+      setInterval(()=>{if(document.visibilityState==='visible'&&(next||Date.now()-last>600000))look()},5000)},
+    tab:()=>mem().done?mem().tab:null}})();
 // ---- synchronisation par un dépôt GitHub privé
 const SY=(()=>{const REPO='ma-journee-donnees',FILE='data.json',MK='ma-journee-dates',CK='ma-journee-cle',rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
   const okId=x=>typeof x==='string'&&/^[\w.-]{1,80}$/.test(x)&&!/^\.+$|^(__proto__|constructor|prototype)$/.test(x);
@@ -300,7 +315,7 @@ const snap=()=>{const f=$('dlg').querySelector('form');return{U:{...U,dlg:null},
 window.claude?.hot?.snapshot?.(snap);
 let back=null;const restore=()=>{const d=back;back=null;if(!d)return;Object.assign(U,d.U);render();if(d.note!=null&&$('note'))$('note').value=d.note;if(d.d){open(d.d.kind,d.d.id);const f=$('dlg').querySelector('form');if(f&&d.f)for(const[n,v,c]of d.f)for(const x of f.querySelectorAll('[name]'))if(x.name===n){if(x.type==='radio'||x.type==='checkbox'){if(x.value===v)x.checked=c}else x.value=v}sync()}};
 const go=()=>{ready=true;say('');render();restore()};
-function useLocal(){local=true;try{const o=JSON.parse(localStorage.getItem(LS)||'{}');COL.forEach(c=>S[c]=o[c]||{})}catch{}SY.start();go()}
+function useLocal(){local=true;try{const o=JSON.parse(localStorage.getItem(LS)||'{}');COL.forEach(c=>S[c]=o[c]||{})}catch{}SY.start();U.tab=MAJ.tab()||U.tab;go();MAJ.start()}
 async function boot(d){back=d?.U?d:null;if(!window.claude?.use)return useLocal();
   const slow=setTimeout(()=>say('La connexion tarde. Tes données arrivent dès qu’elle revient.'),10000);
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=user&&await user.id();
