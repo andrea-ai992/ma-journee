@@ -1,5 +1,5 @@
 // L'appli s'ouvre toujours, avec ou sans réseau : version en ligne si elle répond vite, copie gardée sur l'appareil sinon.
-const C='ma-journee-2',F=['./','manifest.webmanifest','icon-180.png','icon-512.png','barlow-400.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','barlow-c-600.woff2','barlow-c-700.woff2'];
+const C='ma-journee-2',F=['./','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>/^ma-journee-[0-9]+$/.test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),base=new URL('./',location);if(q.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
