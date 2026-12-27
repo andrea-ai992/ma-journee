@@ -6,13 +6,18 @@
 <meta name="claude:search" content="Application de suivi d’habitudes et d’agenda, en français, pour téléphone et ordinateur. L’accueil montre en grand, sur des tuiles de couleur, ses objectifs à un, trois, six et douze mois, puis trois jauges, la prochaine chose à faire et les habitudes à cocher. Un carnet de sport garde les séances de golf, course, musculation et autres, avec la progression. Écran sombre, corail, jaune et bleu. Aussi appelée habit tracker, planner ou day planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com https://api.anthropic.com https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.github.com https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#15161a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ma journée">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-512.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-c-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-c-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-400.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#15161a;--card:#22242a;--btn:#2f313a;--low:#1c1d22;--line:#34363f;--ink:#f6f3ee;--dim:#b4b5bd;--dark:#1d0c08;--sun:#ff6f59;--clay:#ff6f59;--blue:#74b9ff;--yel:#f7c948;--cor:#ff6f59;--ev:#74b9ff;--ha:#f7c948;--ta:#ff8f7d;--g1:#ff6f59;--g3:#f7c948;--g6:#74b9ff;--gy:#f6f3ee;--cd:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%;background:var(--bg)}[hidden]{display:none!important}
 html,body{height:100%}
@@ -153,7 +158,7 @@ async function flush(k){if(busyW[k])return;busyW[k]=1;let tries=0;
   delete busyW[k]}
 let TX=null;
 function put(c,id,o){if(!ready)return;if(TX)TX.push([c,id,S[c][id]]);if(o===null)delete S[c][id];else S[c][id]=o;
-  if(local)SY.changed();
+  if(local){SY.changed();CO.later()}
   else{pend[c+'/'+id]=o;for(const k in pend)flush(k)}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const L=c=>Object.entries(S[c]).map(([id,o])=>({...o,id})),strip=({id,...o})=>o;
@@ -161,7 +166,7 @@ const R=document.documentElement;if(navigator.standalone===true||matchMedia('(di
 // La marge du haut peut arriver après l'ouverture : on la relit plusieurs fois.
 const anc=()=>{if(!navigator.standalone)return;const x=document.createElement('i');x.style.cssText='position:fixed;height:env(safe-area-inset-top)';document.body.append(x);const o=x.offsetHeight>20;x.remove();if(o!==R.classList.contains('anc')){R.classList.toggle('anc',o);dispatchEvent(new Event('anc'))}if(o&&innerHeight<screen.height-8&&innerWidth<innerHeight){R.style.height='calc(100vh + 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>R.style.height=''))}};anc();for(const e of['resize','pageshow','orientationchange'])addEventListener(e,anc);document.addEventListener('visibilitychange',anc);for(const m of[150,600,1500])setTimeout(anc,m);
 // ---- mise à jour automatique
-const VER='52fe01993d05';
+const VER='8c637832add7';
 const MAJ=(()=>{const K='ma-journee-maj',born=Date.now();let next='',last=0,busy=false;
   const mem=()=>{try{return JSON.parse(sessionStorage.getItem(K))||{}}catch{return{}}};
   const free=()=>!typing()&&!$('dlg').open&&!U.draft&&!U.pre&&!U.prop&&!U.busy&&!U.rv&&(S.prefs.main?.begun||Date.now()-born<4000);
@@ -176,19 +181,27 @@ const MAJ=(()=>{const K='ma-journee-maj',born=Date.now();let next='',last=0,busy
       setInterval(()=>{if(document.visibilityState==='visible'&&(next||Date.now()-last>600000))look()},5000)},
     tab:()=>mem().done?mem().tab:null}})();
 // ---- synchronisation par un dépôt GitHub privé
-const SY=(()=>{const REPO='ma-journee-donnees',FILE='data.json',MK='ma-journee-dates',CK='ma-journee-cle',rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const SY=(()=>{const REPO='ma-journee-donnees',FILE='data.json',MK='ma-journee-dates',CK='ma-journee-cle',BK='ma-journee-attente',rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
   const okId=x=>typeof x==='string'&&/^[\w.-]{1,80}$/.test(x)&&!/^\.+$|^(__proto__|constructor|prototype)$/.test(x);
-  let cfg=null,dates=new Map(),prev=new Map(),remote=new Map(),etag='',sha,busy=false,again=false,timer,last=0,err='';
+  let cfg=null,dates=new Map(),prev=new Map(),remote=new Map(),etag='',sha,bases=new Map(),sent=new Map(),busy=false,again=false,timer,last=0,err='';
   // Chaque valeur du jour a sa propre date : deux appareils peuvent remplir la même journée.
   const flat=()=>{const m=new Map();for(const c of COL)for(const[i,o]of Object.entries(S[c]))if(c!=='days')m.set(c+'/'+i,o);else for(const[f,x]of Object.entries(o))if(f==='v')for(const[h,n]of Object.entries(x||{}))m.set('days/'+i+'/v/'+h,n);else m.set('days/'+i+'/'+f,x);return m};
   const apply=(k,o)=>{const p=k.split('/');if(!COL.includes(p[0])||!p.slice(1).every(okId))return false;
     if(p[0]!=='days'){if(p.length!==2||o!==null&&(typeof o!=='object'||Array.isArray(o)))return false;if(o===null)delete S[p[0]][p[1]];else S[p[0]][p[1]]=o;return true}
     if(!/^\d{4}-\d\d-\d\d$/.test(p[1])||!(p.length===3&&p[2]!=='v'||p.length===4&&p[2]==='v'))return false;
     const d=S.days[p[1]]={...S.days[p[1]]};if(p.length===4){d.v={...d.v};if(o===null)delete d.v[p[3]];else d.v[p[3]]=num(o)}else if(o===null)delete d[p[2]];else d[p[2]]=o;return true};
-  const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(MK,JSON.stringify([...dates]))}catch{say('Ce navigateur ne garde pas les données.')}};
-  const mark=()=>{const now=flat(),t=Date.now();for(const[k,o]of now)if(JSON.stringify(prev.get(k))!==JSON.stringify(o))dates.set(k,Math.max(t,(dates.get(k)||0)+1));for(const k of prev.keys())if(!now.has(k))dates.set(k,Math.max(t,(dates.get(k)||0)+1));prev=now};
+  const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(BK,JSON.stringify({b:[...bases],s:[...sent]}));localStorage.setItem(MK,JSON.stringify([...dates]))}catch{say('Ce navigateur ne garde pas les données.')}};
+  // Valeur d'avant le premier changement pas encore envoyé : elle sert à réunir deux appareils modifiés chacun de leur côté.
+  const J=JSON.stringify,mark=()=>{const now=flat(),t=Date.now(),dt=k=>{if(cfg&&!bases.has(k))bases.set(k,[dates.get(k)||0,prev.has(k)?prev.get(k):null]);dates.set(k,Math.max(t,(dates.get(k)||0)+1))};for(const[k,o]of now)if(J(prev.get(k))!==J(o))dt(k);for(const k of prev.keys())if(!now.has(k))dt(k);prev=now};
+  // b : valeur commune, m : la nôtre, o : celle de l'autre appareil, me : la nôtre est la plus récente.
+  const join=(k,b,m,o,me)=>{if(J(m)===J(o)||J(b)===J(m))return o;if(J(b)===J(o))return m;const p=k.split('/'),win=me?m:o,add=(x,y,z)=>Math.max(0,Math.round((num(x)+num(y)-num(z))*100)/100);if(m===null||o===null)return win;
+    if(p[0]==='days'){if(p[2]==='v'){const h=S.habits[p[3]];return h&&tgt(h)===1&&!h.unit?win:add(o,m,b)}
+      if(p[2]==='note'&&typeof m==='string'&&typeof o==='string')return!m||o.includes(m)?o:!o||m.includes(o)?m:(o+String.fromCharCode(10)+m).slice(0,4000);return win}
+    if(p[0]==='sessions'||k==='prefs/bilan')return win;
+    const r={};b=b||{};for(const f of new Set([...Object.keys(o),...Object.keys(m)])){const x=J(b[f])===J(m[f])?o[f]:J(b[f])===J(o[f])?m[f]:p[0]==='goals'&&f==='val'?add(o[f],m[f],b[f]):win[f];if(x!==undefined)r[f]=x}
+    return p[0]==='events'&&num(r.e)<=num(r.s)?win:r};
   const enc=x=>{const u=new TextEncoder().encode(x);let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)},dec=x=>new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-  const api=(p,o={})=>fetch('https://api.github.com'+p,{...o,cache:'no-store',credentials:'omit',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.key,...o.headers}});
+  const api=(p,o={})=>fetch('https://api.github.com'+p,{...o,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout?.(30000),headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.key,...o.headers}});
   const path=()=>'/repos/'+encodeURIComponent(cfg.owner)+'/'+REPO;
   const bad=(s,h)=>{const e=new Error(s===401?'La clé est refusée ou a expiré. Crée-en une nouvelle.':s===403&&h?.get('x-ratelimit-remaining')==='0'?'GitHub demande une pause. Nouvel essai plus tard.':s===403||s===404?'La clé n’a pas accès au dépôt privé '+REPO+'.':'GitHub ne répond pas bien ('+s+'). Nouvel essai plus tard.');e.known=1;return e};
   async function pull(){const q=await api(path()+'/contents/'+FILE,{headers:etag?{'If-None-Match':etag}:{}});if(q.status===304)return;
@@ -196,26 +209,50 @@ const SY=(()=>{const REPO='ma-journee-donnees',FILE='data.json',MK='ma-journee-d
     if(!q.ok)throw bad(q.status,q.headers);const j=await q.json();let o;try{o=JSON.parse(dec(j.content))}catch{}
     if(o?.app!=='ma-journee-sync'||!o.items||typeof o.items!=='object'){const e=new Error('Le fichier de synchronisation est illisible. Rien n’a été modifié.');e.known=1;throw e}
     sha=j.sha;etag=q.headers.get('etag')||'';remote=new Map(Object.entries(o.items).filter(([,x])=>Array.isArray(x)&&Number.isFinite(x[0])))}
-  function merge(){let ch=false;for(const[k,[t,o]]of remote)if(t>(dates.get(k)||0)&&apply(k,o)){dates.set(k,t);ch=true}prev=flat();save();return ch}
+  function merge(){let ch=false;for(const[k,[t,o]]of remote){const dt=dates.get(k)||0,z=sent.get(k);if(t===dt){bases.delete(k);sent.delete(k);continue}
+      // Un envoi arrivé sans réponse n'est pas un changement de l'autre appareil.
+      if(z&&z[0]===t&&bases.has(k))bases.set(k,z);const b=bases.get(k);
+      if(b&&t>b[0]){const m=prev.has(k)?prev.get(k):null,v=join(k,b[1],m,o,dt>t),same=J(v)===J(o);if(J(v)!==J(m)){if(!apply(k,v))continue;ch=true}dates.set(k,same?t:Math.max(t,dt,Date.now())+1);same?bases.delete(k):bases.set(k,[t,o]);sent.delete(k)}
+      else if(t>dt&&apply(k,o)){dates.set(k,t);bases.delete(k);sent.delete(k);ch=true}}
+    prev=flat();save();if(ch)CO.later();return ch}
   const ahead=()=>[...dates].some(([k,t])=>t>(remote.get(k)?.[0]||0));
   async function run(){if(!cfg)return;if(busy){again=true;return}busy=true;again=false;clearTimeout(timer);
     try{for(let n=0;n<4;n++){await pull();if(!cfg)return;const ch=merge();if(ch&&ready&&!typing()&&!$('dlg').open)render();if(!ahead())break;
-        const items=Object.fromEntries(remote);for(const[k,t]of dates)if(t>(remote.get(k)?.[0]||0))items[k]=[t,prev.has(k)?prev.get(k):null];
+        const items=Object.fromEntries(remote);for(const[k,t]of dates)if(t>(remote.get(k)?.[0]||0)){items[k]=[t,prev.has(k)?prev.get(k):null];sent.set(k,items[k])}save();
         const w=await api(path()+'/contents/'+FILE,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Synchronisation',content:enc(JSON.stringify({app:'ma-journee-sync',v:1,items})),...(sha?{sha}:{})})});
-        if(w.status===409||w.status===422){etag='';continue}if(!w.ok)throw bad(w.status,w.headers);const j=await w.json();sha=j.content?.sha;etag='';remote=new Map(Object.entries(items));if(!ahead())break}
+        if(w.status===409||w.status===422){etag='';continue}if(!w.ok)throw bad(w.status,w.headers);const j=await w.json();sha=j.content?.sha;etag='';remote=new Map(Object.entries(items));for(const[k,z]of[...sent]){if(dates.get(k)===z[0])bases.delete(k);else bases.set(k,z);sent.delete(k)}save();if(!ahead())break}
       last=Date.now();if(err&&$('msg').textContent===err)say('');err=''}
     catch(e){err=e.known?e.message:navigator.onLine?'Synchronisation impossible pour le moment. Tes données restent sur cet appareil.':'';if(e.known)say(err)}
     finally{busy=false;const s=$('syn');if(s)s.textContent=status();if(again)later(500)}}
   const later=(n=3000)=>{if(!cfg)return;clearTimeout(timer);timer=setTimeout(run,n)};
-  const status=()=>busy?'Synchronisation en cours…':err||(!navigator.onLine?'Hors ligne. La synchronisation reprendra toute seule.':last?'Synchronisé à '+new Date(last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.':'Pas encore synchronisé.');
+  const status=()=>busy?'Synchronisation en cours…':err||(!navigator.onLine?'Hors ligne. '+(bases.size?(bases.size>1?bases.size+' changements gardés ici partiront':'1 changement gardé ici partira')+' au retour de la connexion.':'La synchronisation reprendra toute seule.'):last?'Synchronisé à '+new Date(last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.':'Pas encore synchronisé.');
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run();else if(ready&&cfg&&ahead())run()});addEventListener('online',()=>run());setInterval(()=>{if(document.visibilityState==='visible'&&!busy)run()},60000);
-  return{on:()=>!!cfg,changed(){mark();save();later()},go:()=>{const p=run();const s=$('syn');if(s)s.textContent=status();return p},off(){cfg=null;etag='';sha=undefined;remote=new Map();err='';last=0;say('');try{localStorage.removeItem(CK)}catch{}},
-    start(){dates=new Map(rd(MK)||[]);prev=flat();for(const k of prev.keys())if(!dates.has(k))dates.set(k,1);const c=rd(CK);if(c?.key&&c?.owner){cfg=c;run()}},
+  // Deux fenêtres ouvertes sur le même ordinateur : chacune suit ce que l'autre enregistre.
+  addEventListener('storage',e=>{if(e.key!==MK||!e.newValue||!ready)return;const o=rd(LS);if(!o)return;COL.forEach(c=>S[c]=o[c]||{});dates=new Map(rd(MK)||[]);const w=rd(BK);bases=new Map(w?.b||[]);sent=new Map(w?.s||[]);prev=flat();if(!typing()&&!$('dlg').open)render()});
+  return{on:()=>!!cfg,changed(){mark();save();later()},go:()=>{const p=run();const s=$('syn');if(s)s.textContent=status();return p},off(){cfg=null;bases=new Map();sent=new Map();etag='';sha=undefined;remote=new Map();err='';last=0;say('');try{localStorage.removeItem(CK);localStorage.removeItem(BK)}catch{}},
+    start(){dates=new Map(rd(MK)||[]);const w=rd(BK);bases=new Map(w?.b||[]);sent=new Map(w?.s||[]);prev=flat();for(const k of prev.keys())if(!dates.has(k))dates.set(k,1);const c=rd(CK);if(c?.key&&c?.owner){cfg=c;run()}},
     async connect(key){const m=$('syn');if(!key)return;m.textContent='Connexion…';cfg={key,owner:''};let q;try{q=await api('/user');if(!q.ok)throw bad(q.status,q.headers);cfg.owner=(await q.json()).login}catch(e){cfg=null;m.textContent=e.known?e.message:'Connexion impossible. Vérifie ton réseau.';return}
       err='';await run();if(err||!last){const t=err||'Connexion impossible. Vérifie ton réseau.';cfg=null;err='';last=0;say('');m.textContent=t;return}
       try{localStorage.setItem(CK,JSON.stringify(cfg))}catch{}if(Object.keys(S.habits).length)put('prefs','main',{...S.prefs.main,begun:true});open('data','1')},
     html:()=>cfg?`<section style="margin-bottom:26px"><h2>Synchronisation</h2><p class="dim" id="syn" role="status">${esc(status())}</p><p class="dim sm">Compte GitHub ${esc(cfg.owner)}, dépôt privé ${REPO}.</p><div class="row">${b('unsync','Déconnecter','f')}${b('sync','Synchroniser','go f')}</div></section>`:
       `<form data-f="key" style="margin-bottom:26px"><h2>Synchroniser iPhone et PC</h2><p class="dim">Tes données passent par un dépôt privé de ton compte GitHub. À faire une fois sur chaque appareil.</p><p>1. <a href="https://github.com/settings/personal-access-tokens/new?name=Ma+journ%C3%A9e&description=Synchronisation&expires_in=365&contents=write" target="_blank" rel="noopener" style="color:var(--sun)">Crée une clé pour cet appareil</a>. Sous «&nbsp;Repository access&nbsp;», choisis «&nbsp;Only select repositories&nbsp;», coche ${REPO}, puis «&nbsp;Generate token&nbsp;».</p><label>2. Colle la clé ici<input name="key" id="key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><p id="syn" class="dim" role="status"></p><button class="go">Connecter cet appareil</button></form>`}})();
+// ---- copies automatiques, dans un autre rangement du même appareil (IndexedDB)
+const CO=(()=>{const NB=7;let db=null,timer,l=new Map(),txt='';
+  const open=()=>db||=new Promise((ok,ko)=>{const q=indexedDB.open('ma-journee-copies',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}).catch(e=>{db=null;throw e});
+  const tx=async(m,f)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction('c',m),q=f(t.objectStore('c'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>ko(t.error)})};
+  const some=()=>['habits','events','tasks','goals','sessions'].some(c=>Object.keys(S[c]).length);
+  // Une copie par jour, tenue à jour jusqu'au soir. Une appli vide n'écrase jamais une copie.
+  async function save(){clearTimeout(timer);timer=0;if(!ready||!some())return;const data=JSON.stringify(S);if(data===txt)return;const c={at:Date.now(),data,dates:localStorage.getItem('ma-journee-dates')||''},k=today();
+    try{await tx('readwrite',s=>s.put(c,k));txt=data;l.set(k,c);for(const o of[...l.keys()].sort().slice(0,-NB)){l.delete(o);await tx('readwrite',s=>s.delete(o))}}catch{}}
+  const wait=(p,n)=>Promise.race([p,new Promise(f=>setTimeout(f,n))]);
+  async function load(){try{const[k,v]=await Promise.all([tx('readonly',s=>s.getAllKeys()),tx('readonly',s=>s.getAll())]);l=new Map(k.map((x,i)=>[x,v[i]]).filter(([x,c])=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x)&&typeof c?.data==='string'))}catch{}}
+  const read=k=>{try{const o=JSON.parse(l.get(k).data);return o&&typeof o==='object'?o:null}catch{return null}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&timer)save()});addEventListener('pagehide',()=>{if(timer)save()});
+  return{load:()=>wait(load(),2000),read,days:()=>[...l.keys()].sort().reverse(),at:k=>l.get(k).at,later(){clearTimeout(timer);timer=setTimeout(save,1500)},
+    // Données absentes ou illisibles : la dernière copie lisible les remplace.
+    last(){for(const k of this.days()){const o=read(k);if(o)return[o,l.get(k).dates,k]}return null},
+    html(){const d=this.days();return d.length?`<section style="margin-bottom:26px"><h2>Copies automatiques</h2><p class="dim">L’appli garde seule une copie par jour sur cet appareil, même sans connexion. Reprendre une copie remet ce qu’elle contient et garde ce que tu as ajouté depuis.</p><div class="lst">${d.map(k=>`<div class="row" style="min-height:52px"><span class="f">${k===today()?'Aujourd’hui':esc(cap(fmt(k,{weekday:'long',day:'numeric',month:'long'})))}<br><span class="dim sm">à ${new Date(this.at(k)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></span>${b('reco:'+k,'Reprendre','lk')}</div>`).join('')}</div></section>`:''}}})();
+const net=()=>{if(ready&&!typing()&&!$('dlg').open)render()};addEventListener('online',net);addEventListener('offline',net);
 // ---- calculs
 const habits=()=>L('habits').sort((a,b)=>num(a.time,1500)-num(b.time,1500)||num(a.at)-num(b.at)),hT=h=>h.time===null||h.time===undefined?null:num(h.time),daily=()=>habits().filter(h=>h.kind!=='limit'&&h.per!=='week');
 const val=(h,d)=>num(S.days[d]?.v?.[h.id]),tgt=h=>Math.max(0.01,num(h.target,1)),wsum=(h,d)=>{const m=mon(d);let s=0;for(let i=0;i<7;i++)s+=val(h,add(m,i));return s};
@@ -463,7 +500,7 @@ home(){const d=day(),t=d===today(),now=t?nowM():1440,H=habits();
     return`<div class="st ${i.h?'h':i.e?'e':'t'} ${i.ok?'ok':late?'late':''}"><b>${T(i.m)}</b><i></i><div>${b((i.h?'log:':i.e?'event:':'task:')+n.id,`${esc(n.name)}${sub?`<br><span>${esc(sub)}</span>`:''}`,'txt f',i.h?`aria-label="${esc(n.name)}, ${esc(vt(i.h,d))}, ouvrir"`:'')}${i.h?ring(i.h,d):i.x?b('done:'+n.id,i.ok?'✓':'','sq rd '+(i.ok?'on':'box'),`aria-pressed="${i.ok}" aria-label="Fait : ${esc(n.name)}"`):''}</div></div>`};
   const wait=open1(d).length,any=(n,l)=>l.length?`<section style="gap:12px"><h2>${n}</h2><div class="tiles">${l.map(h=>anyT(h,d)).join('')}</div></section>`:'';
   const nxi=nx?row(nx):'',yn=t?(S.days[add(d,-1)]?.note||'').trim():'',todo=it.filter(i=>!hide.has(i)&&i!==nx);
-  return`<div><div class="row"><h1 class="f">${cap(fmt(d,{weekday:'long'}))} ${dt(d).getDate()}</h1>${b('prev','‹','sq rd','aria-label="Jour précédent"')}${b('next','›','sq rd',`aria-label="Jour suivant" ${t?'disabled style="opacity:.4"':''}`)}${b('tab:reg',GEAR+(risk()?'<em></em>':''),'sq rd ce',`aria-label="Réglages${risk()?', copie de secours à faire':''}"`)}</div><p class="dim">${t?'Encore '+D(1440-now)+' aujourd’hui':'Journée passée'}</p></div>
+  return`<div><div class="row"><h1 class="f">${cap(fmt(d,{weekday:'long'}))} ${dt(d).getDate()}</h1>${b('prev','‹','sq rd','aria-label="Jour précédent"')}${b('next','›','sq rd',`aria-label="Jour suivant" ${t?'disabled style="opacity:.4"':''}`)}${b('tab:reg',GEAR+(risk()?'<em></em>':''),'sq rd ce',`aria-label="Réglages${risk()?', copie de secours à faire':''}"`)}</div><p class="dim">${t?'Encore '+D(1440-now)+' aujourd’hui':'Journée passée'}${navigator.onLine?'':'. Hors ligne, tout est gardé ici'}</p></div>
   ${document.documentElement.classList.contains('anc')?go1('icone','Gagner de la place en haut','Remets l’icône quand tu veux, en gardant tes données'):''}
   <div class="cols"><div>${goalWall()}${prioB(d,t?'Aujourd’hui, le plus important':'Priorités de ce jour')}${gauges(d)}</div><div>${yn?`<div class="card"><b>Ta note d’hier</b><p class="dim" style="margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(yn.slice(0,400))}</p></div>`:''}${nxi}<section>${hide.size||U.past&&old.length?b('past',U.past?'Masquer ce qui est passé':`Voir ce qui est passé (${hide.size})`,'lk'):''}${todo.length?`<div class="lst">${todo.map(row).join('')}</div>`:nx?'':`<p class="dim">Rien à heure fixe ${t?'aujourd’hui':'ce jour-là'}.</p>`}</section>
   ${t&&plan(d,new Set()).free<15?dem(d):t?go1('org:'+d,'Organiser ma journée',wait?wait+' chose'+(wait>1?'s':'')+' à caser':IA.on()?'L’IA range ce que tu as à faire autour de ton agenda':'Dis ce que tu as à faire, je trouve l’heure'):''}
@@ -548,7 +585,7 @@ sess(id){const s=S.sessions[id]||{sport:U.sn,date:U.tab==='home'?day():today()},
   else if(p.m==='esc')body=place('Salle ou site')+`<div class="two">${tx('Cotation max','gr',s.gr,'placeholder="6b"')}${nb('Voies ou blocs réussis','pts',s.pts)}</div>`+time;
   else body=time+place('Lieu');
   return`<form data-f="sess"><div class="row"><span class="chip">${ico(spI(n))}</span><h2 class="f">${esc(n)}</h2>${id?'':b('noter:1','Changer','','type="button"')}</div>${kd.length?rad('k',p.m==='golf'?'C’était':'Type',kd.map(x=>[x,x]),k):''}<label>Date<input name="date" type="date" required max="${today()}" value="${esc(s.date)}"></label>${body}${rad('eff','Effort',EFF.map((x,i)=>[String(i+1),x]),String(s.eff||''))}<label>Note<textarea name="note" rows="2" maxlength="1000" placeholder="Ce qui a marché, ce qu’il faut revoir">${esc(s.note||'')}</textarea></label><label class="chk" data-hb hidden><input type="checkbox" name="hb" ${s.hab?'checked':''}><span></span></label><p class="bad" id="err" role="alert"></p>${foot(id,'Supprimer la séance').replace('data-a="del"','data-a="sdel"')}</form>`},
-data(){return SY.html()+`<form data-f="data"><h2>Copie de secours</h2><p class="dim">Copie ce texte pour garder une sauvegarde. Pour reprendre des données, colle ici le texte copié depuis une autre version, puis appuie sur Reprendre.</p><textarea name="txt" id="txt" rows="7" aria-label="Sauvegarde en texte" autocomplete="off" spellcheck="false">${Object.keys(S.habits).length?esc(JSON.stringify({app:'ma-journee',v:1,data:S})):''}</textarea><p id="err" class="dim" role="status"></p>${b('copy','Copier','','type="button"')}<div class="row">${b('close','Fermer','f','type="button"')}<button class="go f">Reprendre</button></div></form>`},
+data(){return SY.html()+CO.html()+`<form data-f="data"><h2>Copie de secours</h2><p class="dim">Copie ce texte pour garder une sauvegarde. Pour reprendre des données, colle ici le texte copié depuis une autre version, puis appuie sur Reprendre.</p><textarea name="txt" id="txt" rows="7" aria-label="Sauvegarde en texte" autocomplete="off" spellcheck="false">${Object.keys(S.habits).length?esc(JSON.stringify({app:'ma-journee',v:1,data:S})):''}</textarea><p id="err" class="dim" role="status"></p>${b('copy','Copier','','type="button"')}<div class="row">${b('close','Fermer','f','type="button"')}<button class="go f">Reprendre</button></div></form>`},
 bloc(k){const x=U.prop?.blocs.find(z=>z.k===k);if(!x)return'';return`<form data-f="bloc"><h2>Modifier ce créneau</h2><label>Nom<input name="name" required maxlength="80" value="${esc(x.name)}" autocomplete="off"></label><label>Jour<select name="date">${span().map(d=>`<option value="${d}" ${d===x.date?'selected':''}>${esc(cap(fmt(d,{weekday:'long',day:'numeric',month:'long'})))}</option>`).join('')}</select></label><div class="two"><label>Début<input name="s" type="time" required value="${TI(x.m)}"></label><label>Durée en minutes<input name="dur" type="number" inputmode="numeric" min="5" max="480" required value="${x.dur}"></label></div><p class="bad" id="err" role="alert"></p>${foot('','')}</form>`},
 ia(){const li=t=>`<li>${t}</li>`,env=`<div><b style="font-weight:600">Ce qui est envoyé à Anthropic</b><ul style="margin:6px 0 0;padding-left:20px">${li('pour organiser : ce que tu écris, tes tâches et tes rendez-vous')}${li('pour le bilan : ta semaine, tes tâches et tes séances de sport')}${li('dans les deux cas : tes habitudes et tes objectifs')}</ul><p style="margin-top:6px">Tes notes et tes humeurs ne partent que si tu coches la case du bilan.</p></div>`;
   return IA.on()?`<div style="display:flex;flex-direction:column;gap:18px">${head('IA activée')}${env}<p class="dim">La clé est gardée sur cet appareil seulement. Pour voir tes dépenses, ouvre <a href="https://platform.claude.com" target="_blank" rel="noopener" style="color:var(--sun)">Claude Console</a>.</p>${b('iaoff','Désactiver et effacer la clé','bad','style="background:none;box-shadow:inset 0 0 0 1px #ff9a8a66"')}</div>`:
@@ -574,7 +611,7 @@ const close=()=>{U.dlg=null;$('dlg').close()};
 $('dlg').addEventListener('close',()=>{U.dlg=null;render()});$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))close()});
 const hab=id=>({...S.habits[id],id}),relog=()=>{if(U.dlg?.kind==='log')open('log',U.dlg.id)};
 const A={
-sync(){SY.go()},async unsync(){SY.off();open('data','1')},
+sync(){SY.go()},reco(k){const o=CO.read(k);if(!o)return;for(const c of COL)for(const[i,x]of Object.entries(o[c]||{}))if(x&&typeof x==='object'&&JSON.stringify(x)!==JSON.stringify(S[c][i]))put(c,i,x);close()},async unsync(){SY.off();open('data','1')},
 data(){open('data','1')},orgv(){U.tab='org';top0()},annul(){const t=last;hush();if(t)[...t].reverse().forEach(([c,i,o])=>put(c,i,o===undefined?null:o))},icone(){open('icone','1')},async copie(){const t=JSON.stringify({app:'ma-journee',v:1,data:S});try{await navigator.clipboard.writeText(t);cpOk();$('cop').textContent='Copié. Colle-le maintenant dans Notes.'}catch{open('data','1')}},rm(id){U.rm=id||null},past(){U.past=!U.past},rmok(id){put('habits',id,null);put('prefs','main',{...S.prefs.main,begun:true});U.rm=null},async copy(){const x=$('txt');cpOk();try{await navigator.clipboard.writeText(x.value);$('err').textContent='Copié.'}catch{x.focus();x.select();$('err').textContent='Le texte est sélectionné : choisis Copier.'}},
 tab(t){U.tab=t;U.rm=null;if(t==='agenda')U.ag='day';U.past=false;if(t==='agenda')U.sel=null;if(t==='bilan')U.bil='soir';top0()},prev(){U.day=add(day(),-1)},next(){U.day=add(day(),1);if(U.day>=today())U.day=null},
 plus(id){const h=hab(id),d=day();setVal(h,d,val(h,d)+num(h.step,1));relog()},minus(id){const h=hab(id),d=day();setVal(h,d,val(h,d)-num(h.step,1));relog()},
@@ -597,7 +634,7 @@ async function rev(){if(U.rv||!IA.on())return;const[a,z]=bilW();U.rv=true;U.rvE=
   U.rv=false;if(R)put('prefs','bilan',{...R,a,at:Date.now()});
   if(U.tab==='bilan'&&U.bil==='stat'){if(!$('dlg').open)render()}else if(R)offer('Le bilan de ta semaine est prêt',null,'stats')}
 async function orga(fix){if(U.busy)return;const text=U.draft,prev=fix?U.prop:null;U.orgE='';
-  if(!IA.on()){if(text.trim())addText(text);U.draft='';U.prop=byRules();top0();return}
+  if(!IA.on()||!fix&&!navigator.onLine){if(text.trim())addText(text);U.draft='';U.prop=byRules();if(IA.on()&&U.prop.blocs.length)U.prop.resume='Tu es hors ligne, donc voici un plan fait sans l’IA, autour de tes rendez-vous et de tes habitudes.';top0();return}
   U.busy=true;top0();render();let P=null,err='';try{P=await IA.ask(prev?prev.text||'':text,prev,fix)}catch(e){err=e.message}
   U.busy=false;if(P){U.prop={...P,text:prev?prev.text:text};U.fix='';U.draft=''}else if(prev)U.prop={...prev,err};else U.orgE=err;
   if(U.tab==='org'){top0();if(!$('dlg').open)render()}else if(P)offer('Ton plan est prêt',null,'orgv')}
@@ -605,7 +642,7 @@ async function orga(fix){if(U.busy)return;const text=U.draft,prev=fix?U.prop:nul
 let ut,last=null;const hush=()=>{clearTimeout(ut);last=null;$('un').textContent=''};
 const offer=(t,tx,go)=>{if(!t)return;clearTimeout(ut);last=tx;$('un').innerHTML=`<div><span class="f">${esc(t)}</span>${go?b(go,'Voir'):b('annul','Annuler')}</div>`;ut=setTimeout(hush,6000)};
 const GONE={habits:'Habitude supprimée',events:'Rendez-vous supprimé',tasks:'Tâche supprimée',goals:'Objectif supprimé',sessions:'Séance supprimée'};
-const SAY={plus:id=>U.dlg?'':hab(id).name+' : '+vt(hab(id),day()),undo:id=>hab(id).name+' : à faire',done:id=>S.tasks[id]?.done?'Fait : '+S.tasks[id].name:'',gadd:id=>S.goals[id].name+' : +1',gset:id=>S.goals[id].name+' : à faire',rmok:()=>GONE.habits,rvadd:()=>'Ajouté à tes tâches à caser',accept:(_,tx)=>tx.length>1?'Plan ajouté à ton agenda':'Ajouté à ton agenda',del:(_,tx)=>GONE[tx[0][0]],sdel:()=>GONE.sessions,skip:()=>'Retiré pour ce jour'};
+const SAY={reco:()=>'Copie reprise',plus:id=>U.dlg?'':hab(id).name+' : '+vt(hab(id),day()),undo:id=>hab(id).name+' : à faire',done:id=>S.tasks[id]?.done?'Fait : '+S.tasks[id].name:'',gadd:id=>S.goals[id].name+' : +1',gset:id=>S.goals[id].name+' : à faire',rmok:()=>GONE.habits,rvadd:()=>'Ajouté à tes tâches à caser',accept:(_,tx)=>tx.length>1?'Plan ajouté à ton agenda':'Ajouté à ton agenda',del:(_,tx)=>GONE[tx[0][0]],sdel:()=>GONE.sessions,skip:()=>'Retiré pour ce jour'};
 let nt;const saveNote=()=>{clearTimeout(nt);const n=$('note');if(!n)return;const d=n.dataset.d||day(),o=S.days[d]||{};if((o.note||'')!==n.value)put('days',d,{...o,note:n.value.slice(0,4000)})};
 document.addEventListener('input',e=>{if(e.target.id==='note'){e.target.dataset.d||=day();clearTimeout(nt);nt=setTimeout(saveNote,900)}if(e.target.id==='catq'){const h=catF(e.target.value);$('catr').innerHTML=h;$('catr').hidden=!h;$('catl').hidden=!!h}if(e.target.id==='spq'){const h=spF(e.target.value);$('spr').innerHTML=h;$('spr').hidden=!h;$('spl').hidden=!!h}if(['dist','th','tm','ts'].includes(e.target.name)&&$('pc'))sync(e);if(e.target.id==='rvp')U.rvP=e.target.checked;if(e.target.id==='todo')U.draft=e.target.value;if(e.target.id==='fix')U.fix=e.target.value});
 document.addEventListener('focusin',e=>{if(e.target.id==='note')e.target.dataset.d=day()});
@@ -638,7 +675,14 @@ const snap=()=>{const f=$('dlg').querySelector('form');return{U:{...U,dlg:null},
 window.claude?.hot?.snapshot?.(snap);
 let back=null;const restore=()=>{const d=back;back=null;if(!d)return;Object.assign(U,d.U);render();if(d.note!=null&&$('note'))$('note').value=d.note;if(d.d){open(d.d.kind,d.d.id);const f=$('dlg').querySelector('form');if(f&&d.f)for(const[n,v,c]of d.f)for(const x of f.querySelectorAll('[name]'))if(x.name===n){if(x.type==='radio'||x.type==='checkbox'){if(x.value===v)x.checked=c}else x.value=v}sync()}};
 const go=()=>{ready=true;say('');render();restore()};
-function useLocal(){local=true;try{const o=JSON.parse(localStorage.getItem(LS)||'{}');COL.forEach(c=>S[c]=o[c]||{})}catch{}SY.start();U.tab=MAJ.tab()||U.tab;go();MAJ.start()}
+async function useLocal(){local=true;let o=null,k='',raw=null;try{raw=localStorage.getItem(LS);o=JSON.parse(raw)}catch{}
+  const ok=o&&typeof o==='object'&&!Array.isArray(o),cp=CO.load();
+  if(!ok){await cp;const c=CO.last();
+    // Les dates suivent toujours les données, sinon la synchronisation croirait à des suppressions.
+    try{if(raw)localStorage.setItem(LS+'-abime',raw);localStorage.removeItem('ma-journee-attente');if(c?.[1])localStorage.setItem('ma-journee-dates',c[1]);else localStorage.removeItem('ma-journee-dates');if(c)localStorage.setItem(LS,JSON.stringify(c[0]))}catch{}
+    o=c?c[0]:{};k=c?.[2]||''}
+  COL.forEach(c=>S[c]=o[c]&&typeof o[c]==='object'?o[c]:{});SY.start();U.tab=MAJ.tab()||U.tab;go();MAJ.start();CO.later();
+  if(k){const t='Tes données ont été reprises de la copie du '+fmt(k,{day:'numeric',month:'long'})+'.';say(t);setTimeout(()=>{if($('msg').textContent===t)say('')},8000)}}
 async function boot(d){back=d?.U?d:null;if(!window.claude?.use)return useLocal();
   const slow=setTimeout(()=>say('La connexion tarde. Tes données arrivent dès qu’elle revient.'),10000);
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=user&&await user.id();
