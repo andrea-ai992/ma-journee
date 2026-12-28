@@ -111,3 +111,11 @@ r("document.addEventListener('submit',e=>{","document.addEventListener('change',
 r(".chk input{width:24px;",".chk input{flex:none;width:24px;")
 r("${b('data','J’utilise déjà l’appli ailleurs')}","${b('data','J’ai une copie de secours à reprendre')}")
 r("touche « J’utilise déjà l’appli ailleurs », colle le texte sous « Copie de secours », puis « Reprendre ».","touche « J’ai déjà un compte » et connecte-toi. Sans compte : « Continuer sans compte », puis « J’ai une copie de secours à reprendre », colle le texte et touche « Reprendre ».")
+# La page du compte ne montre que le compte. Les copies ont leur propre page, rangée dans Réglages > Aide.
+r("data(){return SY.html()+CO.html()+`<form","data(){return SY.html()},\nsecours(){return`<div style=\"margin-bottom:18px\">${head('Mes sauvegardes')}<p class=\"dim\" style=\"margin-top:8px\">Tu n’as rien à faire ici en temps normal. Cette page sert seulement si tu perds des données.</p></div>`+CO.html()+`<form")
+r("data(){open('data','1')},","data(){open('data','1')},secours(){open('secours','1')},")
+r("${b('data','J’ai une copie de secours à reprendre')}","${CPT.on()?'':b('secours','J’ai une copie de secours à reprendre')}")
+r("<summary><span class=\"f\">Aide</span></summary>","<summary><span class=\"f\">Aide</span></summary>${b('secours','Récupérer des données perdues','txt dim','style=\"line-height:1.4;min-height:44px\"')}")
+r("${cpD()?'Dernière copie le '+esc(fmt(cpD(),{day:'numeric',month:'long'})):'Aucune copie pour l’instant'}. Tes données sont seulement ici.","Tes données sont seulement sur cet appareil.")
+i=s.index("`<section style=\"margin-bottom:26px\">${head('Mon compte')}<p class=\"dim\" style=\"margin:8px 0 14px\">${cfg?");j=s.index("</section>`",i)
+s=s[:i]+"""`<section style="display:flex;flex-direction:column;gap:12px">${head('Mon compte')}<p class="dim">Avec un compte, tu retrouves tes données sur ton téléphone et ton ordinateur.</p>${b('cpt:up','Créer mon compte','go')}${b('cpt:in','J’ai déjà un compte')}"""+s[j:]
