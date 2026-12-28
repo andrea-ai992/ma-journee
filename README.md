@@ -14,10 +14,11 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | La synchronisation entre appareils | `sources/sync.py`, complété par `sources/comptes.py` |
 | Le rangement en ligne des comptes | `comptes/ma_journee_donnees.sql` |
 | Les tests des comptes | `tests/comptes.test.js` |
+| Les tests de l'ajout rapide (sport reconnu) | `tests/ajout-rapide.test.js` |
 
 ## Modifier l'appli
 
-    cd sources && python3 build.py && node ../tests/comptes.test.js && cp site/* ..
+    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && cp site/* ..
 
 Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seules.
 
