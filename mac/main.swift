@@ -138,7 +138,7 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
     var page: Page!
     var bord: NSLayoutConstraint!
     var telecharges: [ObjectIdentifier: URL] = [:]
-    let ajout = NSToolbarItem.Identifier("ajout")
+    let ajout = NSToolbarItem.Identifier("ajout"), voix = NSToolbarItem.Identifier("voix")
 
     func applicationDidFinishLaunching(_ n: Notification) {
         NSApp.mainMenu = menus()
@@ -297,19 +297,22 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
     }
 
     // Barre du haut
-    func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, ajout] }
-    func toolbarAllowedItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, ajout] }
+    func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, voix, ajout] }
+    func toolbarAllowedItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { [.flexibleSpace, voix, ajout] }
     func toolbar(_ t: NSToolbar, itemForItemIdentifier i: NSToolbarItem.Identifier, willBeInsertedIntoToolbar f: Bool) -> NSToolbarItem? {
-        guard i == ajout else { return nil }
-        let x = NSToolbarItem(itemIdentifier: i)
-        x.label = "Ajouter"; x.toolTip = "Ajout rapide (⌘N)"; x.isBordered = true
-        x.image = NSImage(systemSymbolName: "plus", accessibilityDescription: "Ajouter")
-        x.target = self; x.action = #selector(ajouter)
+        guard i == ajout || i == voix else { return nil }
+        let x = NSToolbarItem(itemIdentifier: i), micro = i == voix
+        x.label = micro ? "Parler" : "Ajouter"
+        x.toolTip = micro ? "Parler à mes agents (⌘P)" : "Ajout rapide (⌘N)"
+        x.isBordered = true
+        x.image = NSImage(systemSymbolName: micro ? "mic" : "plus", accessibilityDescription: micro ? "Parler à mes agents" : "Ajouter")
+        x.target = self; x.action = micro ? #selector(parler) : #selector(ajouter)
         return x
     }
 
     // Menus
     @objc func ajouter() { va("vite") }
+    @objc func parler() { va("voix") }
     @objc func onglet(_ s: NSMenuItem) { if let a = s.representedObject as? String { va(a) } }
     @objc func recharger() { ouvrir(); Copie.rafraichir() }
 
@@ -326,7 +329,7 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
             it("Réglages…", o, ",", .command, self, "tab:reg"), .separator(),
             it("Masquer Ma journée", #selector(NSApplication.hide(_:)), "h"), it("Masquer les autres", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
             it("Tout afficher", #selector(NSApplication.unhideAllApplications(_:))), .separator(), it("Quitter Ma journée", #selector(NSApplication.terminate(_:)), "q")])
-        _ = groupe("Fichier", [it("Ajout rapide", #selector(ajouter), "n", .command, self), .separator(), it("Fermer", #selector(NSWindow.performClose(_:)), "w")])
+        _ = groupe("Fichier", [it("Ajout rapide", #selector(ajouter), "n", .command, self), it("Parler à mes agents", #selector(parler), "p", .command, self), .separator(), it("Fermer", #selector(NSWindow.performClose(_:)), "w")])
         _ = groupe("Édition", [it("Annuler", Selector(("undo:")), "z"), it("Rétablir", Selector(("redo:")), "z", [.command, .shift]), .separator(),
             it("Couper", #selector(NSText.cut(_:)), "x"), it("Copier", #selector(NSText.copy(_:)), "c"), it("Coller", #selector(NSText.paste(_:)), "v"),
             it("Tout sélectionner", #selector(NSText.selectAll(_:)), "a")])

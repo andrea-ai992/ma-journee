@@ -18,12 +18,15 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | Les tests Whoop | `tests/whoop.test.js`, `tests/whoop-relais.test.mjs` |
 | L'appli Mac (fenêtre et menu en verre) | `mac/` |
 | Le test de synchronisation Mac, iPhone et site | `tests/mac-sync.test.js` |
+| Parler à ses agents : micro, compréhension, rangement | `sources/voix.js`, posé par `sources/voix.py` |
+| Le relais des agents (Supabase), avec leurs consignes | `serveur/ma-journee-agents/index.ts` |
+| Les tests de la voix et des agents | `tests/voix.test.js`, `tests/agents-relais.test.mjs` |
 | Les tests des comptes | `tests/comptes.test.js` |
 | Les tests de l'ajout rapide (sport reconnu) | `tests/ajout-rapide.test.js` |
 
 ## Modifier l'appli
 
-    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && node ../tests/whoop.test.js && node ../tests/whoop-relais.test.mjs && cp site/* ..
+    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && node ../tests/whoop.test.js && node ../tests/whoop-relais.test.mjs && node ../tests/voix.test.js && node ../tests/agents-relais.test.mjs && cp site/* ..
 
 Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seules.
 
@@ -48,6 +51,15 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 
 - `mac/main.swift` : la fenêtre, le menu et la barre du haut (Liquid Glass à partir de macOS 26, flou classique avant, macOS 14 au minimum). `mac/verre.css` : l'habillage en verre de la page, ajouté par l'appli seulement. `mac/pont.js` : relie la page au menu natif.
 - L'appli ouvre la même adresse que le site : même compte, mêmes données, et les changements du site y arrivent seuls. Elle garde la dernière version sur le Mac pour s'ouvrir sans connexion.
-- Le menu natif lit `#nav` et ses boutons `data-a="tab:…"`, `vite` et `data`. Si leurs noms changent, revoir `mac/pont.js`.
+- Le menu natif lit `#nav` et ses boutons `data-a="tab:…"`, `vite`, `voix` et `data`. Si leurs noms changent, revoir `mac/pont.js`.
 - Un envoi qui touche `mac/` la fabrique et l'essaie sur un vrai macOS (Actions, « Appli Mac »). Le fichier à installer est `Ma-journee-Mac.zip`, dans la branche `fabrique-macos-26`, refaite à chaque fois.
 - Elle n'est pas validée par Apple (il faut un compte développeur payant) : à la première ouverture, Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
+
+## Agents et voix
+
+- Les agents AnDy, Scheduler, Priorités, ReportBot et DataMiner viennent de TRACKR (`andrea-ai992/trackr-ai-hub`). Leurs compétences sont reformulées dans le relais. À l'origine, sous licence MIT : msitarzewski/agency-agents, alirezarezvani/claude-skills, wshobson/agents, phuryn/pm-skills, K-Dense-AI, abdiraimov-otabek/dashboard-design-skill.
+- IA gratuite de Groq, sans moyen de paiement. Mise en place, une seule fois : créer la fonction `ma-journee-agents` dans Supabase, Edge Functions, avec le contenu de `serveur/ma-journee-agents/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte) ; ajouter le secret `GROQ_API_KEY` dans Edge Functions, Secrets. Jamais dans ce dépôt, qui est public.
+- Un changement du relais doit être recollé et déployé dans Supabase : un envoi sur `main` ne met à jour que l'appli.
+- Chaque personne active ses agents dans Réglages. Sans eux, sans réseau ou quand le quota gratuit est fini, l'appli comprend les phrases simples avec ses propres règles.
+- Toute action passe par `FAIT` dans `voix.js`, qui la vérifie. Une suppression demande toujours un oui.
+- Aucun chiffre Whoop dans ce qui est envoyé (`vus`, `not` et `gW` dans le module `IA`).

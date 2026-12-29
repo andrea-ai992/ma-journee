@@ -46,6 +46,10 @@ enum Essai {
         _ = await js(p, "{const f=document.querySelector('dialog form');f.elements.q.value='Essai Mac demain 15h';f.elements.q.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()}")
         await pause(1)
         ok(await js(p, "localStorage.getItem('ma-journee-v1')").contains("Essai Mac"), "ajout enregistré")
+        a.parler(); await pause(1.2); photo("7b-voix")
+        ok(await js(p, "!!document.querySelector('#dlg[open] .vx')").contains("1"), "micro : la conversation s'ouvre")
+        ok(await js(p, "isSecureContext&&!!navigator.mediaDevices&&!!navigator.mediaDevices.getUserMedia").contains("1"), "micro disponible dans l'appli")
+        print("dictée du système", await js(p, "typeof webkitSpeechRecognition"))
         a.va("tab:home"); await pause(1)
         // Le vrai site répond, et la page se recharge depuis Internet.
         ok(await js(p, "1") == "1", "page vivante")
@@ -63,7 +67,9 @@ enum Essai {
         a.etat.retour(); await pause(3)
         ok(!a.etat.ailleurs && a.etat.onglets.count == 6, "retour à Ma journée")
         photo("9-retour")
-        await pause(3)
+        // Sans les textes d'autorisation, macOS fermerait l'appli ici.
+        _ = await js(p, "navigator.mediaDevices.getUserMedia({audio:true}).catch(()=>{}),1"); await pause(4)
+        ok(a.etat.onglets.count == 6, "toucher au micro ne ferme pas l'appli")
     }
 
     @MainActor static func horsLigne(_ a: Appli) async {
