@@ -29,7 +29,7 @@ enum Essai {
     @MainActor static func enLigne(_ a: Appli) async {
         let p = a.page!
         await pause(5)
-        print("macOS", ProcessInfo.processInfo.operatingSystemVersionString)
+        NSRunningApplication.current.activate(options: [.activateAllWindows]); await pause(1); print("app active", NSApp.isActive); print("macOS", ProcessInfo.processInfo.operatingSystemVersionString)
         ok(a.etat.onglets.map(\.nom) == ["Accueil", "Agenda", "Sport", "Habitudes", "Bilan", "Réglages"], "menu natif rempli par la page")
         ok(await js(p, "location.origin") == "https://andrea-ai992.github.io", "même adresse que le site")
         ok(await js(p, "matchMedia('(min-width:1000px)').matches").contains("1"), "mise en page ordinateur")

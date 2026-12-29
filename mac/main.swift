@@ -95,8 +95,6 @@ func panneau(_ v: NSView) -> NSView {
     if #available(macOS 26.0, *) {
         let g = NSGlassEffectView()
         g.cornerRadius = 20
-        g.style = .clear
-        g.tintColor = NSColor.white.withAlphaComponent(0.22)
         g.contentView = v
         return g
     }
