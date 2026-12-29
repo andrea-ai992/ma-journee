@@ -2,7 +2,7 @@
 // Secrets à créer dans Supabase, Edge Functions > Secrets : WHOOP_CLIENT_ID et WHOOP_CLIENT_SECRET. Ils ne doivent jamais être écrits ici : ce dépôt est public.
 // « Verify JWT » doit être désactivé : la fonction vérifie elle-même le compte (le retour de WHOOP peut arriver dans un navigateur sans compte ouvert).
 // Les données de santé ne sont pas gardées ici : elles passent de WHOOP à l'appareil. Seuls les jetons sont dans la table ma_journee_whoop.
-const env = (k: string) => Deno.env.get(k) || '';
+const env = (k: string) => (Deno.env.get(k) || '').trim(); // un code collé peut finir par un retour à la ligne
 const APP = 'https://andrea-ai992.github.io', RETOUR = APP + '/ma-journee/';
 const W = 'https://api.prod.whoop.com', API = W + '/developer/v2', OAUTH = W + '/oauth/oauth2';
 const SCOPES = 'offline read:recovery read:cycles read:sleep read:workout read:body_measurement';
