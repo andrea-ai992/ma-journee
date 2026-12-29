@@ -7,7 +7,10 @@ permissions:
   contents: read
 jobs:
   fabriquer:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { machine: [macos-26, xcode-27] }   # macOS 26 et macOS 27
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +31,7 @@ jobs:
           exit $r
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: appli-mac, path: "dist/Ma-journee-Mac.zip" }
+        with: { name: 'appli-mac-${{ matrix.machine }}', path: "dist/Ma-journee-Mac.zip" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: photos, path: photos }
+        with: { name: 'photos-${{ matrix.machine }}', path: photos }

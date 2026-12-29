@@ -16,6 +16,8 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | Les écrans Whoop | `sources/whoop.py` |
 | Le relais privé avec Whoop (Supabase) | `serveur/ma-journee-whoop/index.ts`, table dans `comptes/ma_journee_whoop.sql` |
 | Les tests Whoop | `tests/whoop.test.js`, `tests/whoop-relais.test.mjs` |
+| L'appli Mac (fenêtre et menu en verre) | `mac/` |
+| Le test de synchronisation Mac, iPhone et site | `tests/mac-sync.test.js` |
 | Les tests des comptes | `tests/comptes.test.js` |
 | Les tests de l'ajout rapide (sport reconnu) | `tests/ajout-rapide.test.js` |
 
@@ -41,3 +43,11 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 - Chez Whoop (developer-dashboard.whoop.com) : adresse de retour `https://andrea-ai992.github.io/ma-journee/`, accès recovery, cycles, sleep, workout, body_measurement et offline. Sans validation de Whoop, 10 personnes au plus.
 - Un même Whoop ne peut être relié qu'à un seul compte (colonne `whoop_id`, unique). Le relais refuse si Whoop est resté ouvert au nom de quelqu'un d'autre.
 - Les chiffres ne sont pas gardés en ligne. Les conditions de Whoop interdisent les copies permanentes et limitent l'usage avec l'IA : ne pas les mettre dans `S`, qui est synchronisé, sauvegardé et lu par l'IA.
+
+## Appli Mac
+
+- `mac/main.swift` : la fenêtre, le menu et la barre du haut (Liquid Glass à partir de macOS 26, flou classique avant, macOS 14 au minimum). `mac/verre.css` : l'habillage en verre de la page, ajouté par l'appli seulement. `mac/pont.js` : relie la page au menu natif.
+- L'appli ouvre la même adresse que le site : même compte, mêmes données, et les changements du site y arrivent seuls. Elle garde la dernière version sur le Mac pour s'ouvrir sans connexion.
+- Le menu natif lit `#nav` et ses boutons `data-a="tab:…"`, `vite` et `data`. Si leurs noms changent, revoir `mac/pont.js`.
+- Un envoi qui touche `mac/` la fabrique et l'essaie sur un vrai macOS (Actions, « Appli Mac »). Le fichier à installer est dans les résultats, sous `appli-mac-macos-26`.
+- Elle n'est pas validée par Apple (il faut un compte développeur payant) : à la première ouverture, Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
