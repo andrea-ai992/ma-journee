@@ -15,3 +15,6 @@ self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),base=new UR
   // Hors ligne, aucune demande au réseau : l'iPhone n'affiche pas son alerte de mode avion.
   e.waitUntil(old.then(o=>o&&navigator.onLine?net().then(()=>{},()=>{}):0));
   e.respondWith(old.then(o=>o||net().catch(x=>{if(nav)return vide();throw x})))});
+// Rappels envoyés par serveur/ma-journee-rappels. L'iPhone sait aussi les afficher sans passer par ici.
+self.addEventListener('push',e=>{let n={};try{n=e.data.json().notification||{}}catch{}e.waitUntil(self.registration.showNotification(n.title||'Ma journée',{body:n.body||'',tag:n.tag||undefined,lang:'fr',icon:'icon-512.png'}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=new URL('./',location).href;e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const w=l.find(c=>c.url.startsWith(u));return w?w.focus():self.clients.openWindow(u)}))});
