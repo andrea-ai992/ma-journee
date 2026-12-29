@@ -63,5 +63,6 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 - Mise en place, une seule fois, dans Supabase (projet « appli-cuisine ») : lancer `comptes/ma_journee_agents.sql` dans SQL Editor, puis créer la fonction `ma-journee-agents` avec `serveur/ma-journee-agents/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte et le robot). Aucun secret à créer.
 - Un changement du relais doit être recollé et déployé dans Supabase. Un changement des consignes passe par une pull request dans TRACKR, puis la mise à jour du robot.
 - Chaque personne active ses agents dans Réglages. Sans eux, sans réseau ou quand le quota gratuit est fini, l'appli comprend les phrases simples avec ses propres règles.
+- Lieux : `sources/villes.txt` contient les communes de France, de la plus peuplée à la moins peuplée (paquet `@etalab/decoupage-administratif`, MIT). `ville()` y cherche le nom qui se prononce pareil quand la dictée se trompe, sur l'appareil. Un lieu déjà noté passe en premier.
 - Toute action passe par `FAIT` dans `voix.js`, qui la vérifie. Une suppression demande toujours un oui.
 - Aucun chiffre Whoop dans ce qui est envoyé (`vus`, `not` et `gW` dans le module `IA`).

@@ -47,4 +47,5 @@ self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),base=new UR
 # Logo choisi par l'utilisateur : fichiers prêts, à ne pas redessiner.
 import shutil
 shutil.copyfile('confidentialite.html','site/confidentialite.html')
+shutil.copyfile('villes.txt','site/villes.txt')
 for n in(180,512):shutil.copyfile(f'icones/icon-{n}.png',f'site/icon-{n}.png')

@@ -24,6 +24,11 @@ const P=[
 ['nouvel objectif courir 500 km d’ici juin',[{type:'nouvel_objectif',nombre:500,unite:'km',date_fin:'2027-06-30'}]],
 ['je veux méditer 10 minutes tous les jours',[{type:'nouvelle_habitude',nom:'méditer',nombre:10}]],
 ['c’était une super journée',[{type:'humeur',choix:'top'}]],['j’ai pas couru aujourd’hui',[]],['Bonjour',[]],
+['Tiens, on va faire un test, donc aujourd’hui, j’ai couru 16 kilomètres pendant 55 minutes à Formont-Plage',[{type:'sport',nom:'Course à pied',date:F,distance:16,duree:55,lieu:'Formont-Plage'}]],
+['tiens on va faire un test donc aujourd’hui j’ai couru 16 km pendant 55 minutes à Fort-Mahon-Plage avec Paul',[{type:'sport',lieu:'Fort-Mahon-Plage'}]],
+['On fait un petit test du micro.',[]],['Je te raconte ma journée, ce matin j’ai nagé 1000 mètres à la piscine',[{type:'sport',nom:'Natation',lieu:'Piscine'}]],
+['Demain je dois faire un test PCR',[{type:'tache',nom:'Faire un test PCR',date:J1}]],['Il faut faire un test de grossesse demain',[{type:'tache',date:J1}]],['Je vais faire des essais de peinture demain',[{type:'tache',date:J1}]],
+['J’ai couru 8 km à jeun en 45 minutes',[{type:'sport',lieu:''}]],['hier golf 18 trous au golf de Belle Dune',[{type:'sport',nom:'Golf',lieu:'Golf de Belle Dune'}]],['J’ai couru 10 km à fond à Lille hier soir',[{type:'sport',date:HIER,lieu:'Lille'}]],['J’ai fait 40 km de vélo en 2h en Bretagne',[{type:'sport',lieu:'Bretagne'}]],
 ['je n’ai pas fait de sport mais j’ai médité',[{type:'habitude',id:'med'}]],
 ['Organise ma semaine',[{type:'organiser',choix:'semaine'}]],
 ['trail de 12 km avec 600 m de dénivelé dimanche dernier en 1h40',[{type:'sport',nom:'Trail',date:'2026-12-27',distance:12,denivele:600,duree:100}]],
@@ -49,6 +54,8 @@ async function api(route){const q=route.request(),u=new URL(q.url()),R=(s,b)=>ro
  await dit(p,'Organise ma journée');s=await st(p);ok(s.tasks.t1.date===F&&s.tasks.t1.start>=850&&s.tasks.t2.date===F&&/Ta journée est organisée autour de/.test(await der(p)),'journée organisée, jamais dans le passé',s.tasks);await p.screenshot({path:'/tmp/v3.png'});
  await dit(p,'Fais le bilan de ma journée');ok(/habitudes? sur/.test(await der(p))&&/comment était ta journée/.test(await der(p)),'bilan du jour');await dit(p,'c’était une bonne journée');ok((await st(p)).days[F].mood===2,'humeur notée');await dit(p,'blabla truc');ok(/pas compris/.test(await der(p)),'pas compris : le dit, ne range rien');
  await dit(p,'<img src=x onerror=alert(1)> demain à 9h');ok(!await p.locator('#vxm img').count(),'texte jamais lu comme du code');
+ // Le lieu dicté de travers, retrouvé dans la liste des communes
+ await dit(p,'Tiens, on va faire un test, donc aujourd’hui, j’ai couru 16 kilomètres pendant 55 minutes à Formont-Plage');{const z=await st(p),q=L(z.sessions).find(x=>x.dist===16);ok(q?.lieu==='Fort-Mahon-Plage'&&q.t===3300,'Formont-Plage devient Fort-Mahon-Plage',q);ok(!L(z.tasks).some(t=>/test/i.test(t.name)),'« on va faire un test » n’est pas une tâche');ok(/Fort-Mahon-Plage/.test(await der(p))&&/J’ai entendu « Formont-Plage »/.test(await der(p)),'la correction est dite',await der(p))}
  // Agents : pas branchés, puis activés
  await clic(p,'ia');ok(/connecter à ton compte/.test(await p.innerText('#dlg')),'sans compte : dit de se connecter');await p.close();
  const q=await neuf(devices['iPhone 14'],{habits:{x:h('X',1,'')},prefs:{main:{begun:1}}});await q.evaluate(()=>localStorage.setItem('ma-journee-ia','sk-ant-vieille'));
