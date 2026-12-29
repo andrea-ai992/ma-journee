@@ -112,11 +112,10 @@ func panneau(_ v: NSView) -> NSView {
 final class Couleurs: NSView {
     override var isFlipped: Bool { true }
     override func draw(_ r: NSRect) {
-        NSColor(srgbRed: 0.94, green: 0.94, blue: 0.965, alpha: 0.42).setFill(); bounds.fill()
-        for (x, y, c) in [(0.05, 0.08, NSColor(srgbRed: 1, green: 0.48, blue: 0.27, alpha: 0.30)),
-                          (0.95, 0.05, NSColor(srgbRed: 1, green: 0.77, blue: 0.19, alpha: 0.26)),
-                          (0.10, 1.00, NSColor(srgbRed: 0.18, green: 0.44, blue: 0.91, alpha: 0.24)),
-                          (0.92, 0.95, NSColor(srgbRed: 0.55, green: 0.36, blue: 0.94, alpha: 0.24))] {
+        NSColor(srgbRed: 0.945, green: 0.95, blue: 0.965, alpha: 0.62).setFill(); bounds.fill()
+        // Une lueur froide et une chaude, à peine visibles : le contenu passe avant.
+        for (x, y, c) in [(0.0, 0.0, NSColor(srgbRed: 0.36, green: 0.55, blue: 0.95, alpha: 0.13)),
+                          (1.0, 1.0, NSColor(srgbRed: 1, green: 0.60, blue: 0.38, alpha: 0.09))] {
             let p = NSPoint(x: bounds.width * x, y: bounds.height * y)
             NSGradient(starting: c, ending: c.withAlphaComponent(0))?
                 .draw(fromCenter: p, radius: 0, toCenter: p, radius: max(bounds.width, bounds.height) * 0.55, options: [])

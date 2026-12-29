@@ -33,7 +33,7 @@ enum Essai {
         ok(a.etat.onglets.map(\.nom) == ["Accueil", "Agenda", "Sport", "Habitudes", "Bilan", "Réglages"], "menu natif rempli par la page")
         ok(await js(p, "location.origin") == "https://andrea-ai992.github.io", "même adresse que le site")
         ok(await js(p, "matchMedia('(min-width:1000px)').matches").contains("1"), "mise en page ordinateur")
-        ok(await js(p, "getComputedStyle(document.querySelector('.wg.wo')).backgroundColor").contains("0.6"), "tuiles en verre")
+        ok(await js(p, "getComputedStyle(document.querySelector('.wg.wo')).backgroundColor").contains("0.7"), "tuiles en verre")
         print("hauteur page/fenêtre", await js(p, "innerHeight"), a.fenetre.frame.height)
         photo("1-accueil")
         for (n, t) in ["agenda", "sport", "hab", "bilan", "reg"].enumerated() {

@@ -13,6 +13,7 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | Les écrans et la connexion des comptes | `sources/comptes.py` |
 | La synchronisation entre appareils | `sources/sync.py`, complété par `sources/comptes.py` |
 | Le rangement en ligne des comptes | `comptes/ma_journee_donnees.sql` |
+| La mise en page sur ordinateur (site et appli Mac) | `sources/ordi.py` |
 | Les écrans Whoop | `sources/whoop.py` |
 | Le relais privé avec Whoop (Supabase) | `serveur/ma-journee-whoop/index.ts`, table dans `comptes/ma_journee_whoop.sql` |
 | Les tests Whoop | `tests/whoop.test.js`, `tests/whoop-relais.test.mjs` |

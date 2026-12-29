@@ -1,5 +1,5 @@
 /* Habillage « verre » de l'appli Mac. Ajouté par l'appli, jamais par le site : l'iPhone et le navigateur ne changent pas. */
-:root{--bg:transparent;--sb:248px;--card:#ffffff9e;--btn:#ffffff9e;--line:#16161a1a;--low:#16161a12;--dim:#474750;--verre:inset 0 0 0 .5px #ffffffb3,inset 0 1px 0 #ffffffe6,0 1px 2px #16161a0d,0 8px 24px #16161a12}
+:root{--bg:transparent;--sb:248px;--card:#ffffffb8;--btn:#ffffff9e;--line:#16161a1a;--low:#16161a12;--dim:#474750;--verre:inset 0 0 0 .5px #ffffffb3,inset 0 1px 0 #ffffffe6,0 1px 2px #16161a0a,0 3px 10px #16161a0a}
 html,body,#app{background:transparent!important}
 #top,#app>nav{display:none!important}
 #app{max-width:none!important;padding:0!important}
@@ -17,8 +17,8 @@ main .card,main .lst{background-color:var(--card)}
 .wa{background:color-mix(in srgb,var(--c) 26%,#ffffffa6)}.ti>i{background:color-mix(in srgb,var(--c,#4da3f5) 46%,#ffffff8c)}
 .wh .q button,.chip:not([style*="--c"]),.wk span,.sj{background-color:#16161a12!important}.wh .q .y{background-color:var(--c)!important}
 .goal,.jd i,.ti.lim>i{background-color:#16161a24}
-.gm button{background:#ffffff66!important}.gm button:hover{background:#ffffffb3!important}
-.go,.link.dk,.clay,.ck .on{background:#16161ae0}.go,.link.dk{box-shadow:inset 0 0 0 .5px #ffffff40,inset 0 1px 0 #ffffff59,0 8px 24px #16161a26}
+.gm button:hover{background:#16161a14!important}
+.go,.link.dk,.clay,.ck .on{background:#16161ae0}.go,.link.dk{box-shadow:inset 0 0 0 .5px #ffffff40,inset 0 1px 0 #ffffff59,0 2px 8px #16161a1f}
 main button:not(.on,.go,.txt,.lk,.y,.sq):active{filter:brightness(.97)}
 /* La barre collée en bas : elle doit cacher ce qui défile dessous. */
 .dock,.foot{background:#f1f0f5cc!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:22px}
@@ -28,7 +28,7 @@ dialog .card,dialog .tk,dialog .hp3 .n,dialog .big{background:#ffffffc7!importan
 dialog .dock,dialog .foot{background:#eeecf2f0!important;border-radius:0}
 dialog::backdrop{background:#16161a2e}
 @media(prefers-reduced-transparency:reduce){:root{--card:#fff;--btn:#fff}dialog{background:#ebeaef}.dock,.foot{background:#ebeaef!important}}
-.hw>.hd{box-shadow:none}
+.hw{box-shadow:var(--verre)}.hw>div{box-shadow:none!important}.t-home .mm:has(>section),.t-sport .hs{box-shadow:var(--verre)}
 @media(min-width:1000px){dialog{left:var(--sb)}}
 /* Les messages passent en bas, pour ne pas glisser sous la barre du haut. */
 #msg:not(:empty){position:fixed;z-index:4;bottom:18px;left:calc(var(--sb) + 24px);right:24px;margin:0 auto!important;width:fit-content;max-width:560px;background:#ffffffd1;-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);box-shadow:var(--verre)}
