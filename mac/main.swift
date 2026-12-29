@@ -95,6 +95,8 @@ func panneau(_ v: NSView) -> NSView {
     if #available(macOS 26.0, *) {
         let g = NSGlassEffectView()
         g.cornerRadius = 20
+        g.style = .clear
+        g.tintColor = NSColor.white.withAlphaComponent(0.22)
         g.contentView = v
         return g
     }
@@ -276,6 +278,11 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
         #if !ESSAI
         if u.pathExtension == "ics" { NSWorkspace.shared.open(u) } else { NSWorkspace.shared.activateFileViewerSelecting([u]) }
         #endif
+    }
+
+    // Micro : seulement pour Ma journée. macOS demande quand même l'accord de la personne.
+    func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType, decisionHandler d: @escaping (WKPermissionDecision) -> Void) {
+        d(o.host == site.host && f.isMainFrame && type == .microphone ? .grant : .deny)
     }
 
     // Fenêtres de la page

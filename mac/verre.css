@@ -25,7 +25,10 @@ main button:not(.on,.go,.txt,.lk,.y,.sq):active{filter:brightness(.97)}
 /* Fiches : du vrai verre au-dessus de la page. */
 dialog{--card:#ffffffb8;--btn:#ffffffb8;background:#f3f2f7c7;-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:inset 0 0 0 .5px #ffffffcc,inset 0 1px 0 #fff,0 0 0 .5px #16161a26,0 30px 80px #16161a4d}
 dialog .card,dialog .tk,dialog .hp3 .n,dialog .big{background:#ffffffc7!important}
+dialog .dock,dialog .foot{background:#eeecf2f0!important;border-radius:0}
 dialog::backdrop{background:#16161a2e}
 @media(prefers-reduced-transparency:reduce){:root{--card:#fff;--btn:#fff}dialog{background:#ebeaef}.dock,.foot{background:#ebeaef!important}}
 .hw>.hd{box-shadow:none}
 @media(min-width:1000px){dialog{left:var(--sb)}}
+/* Les messages passent en bas, pour ne pas glisser sous la barre du haut. */
+#msg:not(:empty){position:fixed;z-index:4;bottom:18px;left:calc(var(--sb) + 24px);right:24px;margin:0 auto!important;width:fit-content;max-width:560px;background:#ffffffd1;-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);box-shadow:var(--verre)}

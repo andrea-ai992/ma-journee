@@ -14,4 +14,6 @@
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Pour dicter dans Ma journée.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Pour écrire ce que tu dictes dans Ma journée.</string>
 </dict></plist>
