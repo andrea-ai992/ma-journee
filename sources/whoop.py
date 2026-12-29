@@ -14,7 +14,7 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
   const redraw=()=>{if(!ready)return;if($('dlg').open){if(['wh','whl'].includes(U.dlg?.kind)&&!typing())open(U.dlg.kind,U.dlg.id)}else render()};
   async function lit(force){if(!CPT.on()||occ||!navigator.onLine||CPT.moi().perdu||!force&&(!c||Date.now()-Math.max(essai,num(c.at))<9e5))return;
     occ=true;essai=Date.now();err='';if(force)redraw();
-    try{const j=await CPT.relais({a:'lire'});if(!CPT.mine())return;if(j.relie)c={id:CPT.moi().id,at:Date.now(),jours:j.jours||{},seances:arr(j.seances),corps:j.corps};else{c=j.perdu?{id:CPT.moi().id,perdu:1}:null}garde();if(j.relie||j.perdu)localStorage.removeItem(KL);if(!!S.prefs.whoop?.on!==!!j.relie)put('prefs','whoop',{...S.prefs.whoop,on:!!j.relie})}
+    try{const j=await CPT.relais({a:'lire'});if(!CPT.mine())return;if(j.relie)c={id:CPT.moi().id,at:Date.now(),jours:Object.fromEntries(Object.entries(j.jours||{}).filter(([k])=>k>=add(today(),-13))),seances:arr(j.seances).filter(x=>x?.d>=add(today(),-13)),corps:j.corps};else{c=j.perdu?{id:CPT.moi().id,perdu:1}:null}garde();if(j.relie||j.perdu)localStorage.removeItem(KL);if(!!S.prefs.whoop?.on!==!!j.relie)put('prefs','whoop',{...S.prefs.whoop,on:!!j.relie})}
     catch(e){err=e.known?e.message:'Connexion impossible. Vérifie ton réseau et réessaie.'}finally{occ=false}redraw()}
   const col=n=>n>=67?'#36b37e':n>=34?'#ffc531':'#da2c30',mot=n=>n>=67?'haute':n>=34?'moyenne':'basse';
   // Noms des sports chez Whoop, vers ceux du carnet.
