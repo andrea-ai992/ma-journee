@@ -85,7 +85,7 @@ export function range(rec: X[], som: X[], cyc: X[], seances: X[], corps: X) {
     const g = s.score.stage_summary || {}, b = s.score.sleep_needed || {}, dort = mn((g.total_light_sleep_time_milli || 0) + (g.total_slow_wave_sleep_time_milli || 0) + (g.total_rem_sleep_time_milli || 0))!;
     if (s.nap) { de(d).sieste = (de(d).sieste || 0) + dort; continue; }
     if ((de(d).dort || 0) > dort) continue;
-    Object.assign(de(d), { dort, leger: mn(g.total_light_sleep_time_milli), profond: mn(g.total_slow_wave_sleep_time_milli), rem: mn(g.total_rem_sleep_time_milli), eveil: mn(g.total_awake_time_milli),
+    Object.assign(de(d), { coucher: jour(s.start, s.timezone_offset).slice(11), lever: jour(s.end, s.timezone_offset).slice(11), dort, leger: mn(g.total_light_sleep_time_milli), profond: mn(g.total_slow_wave_sleep_time_milli), rem: mn(g.total_rem_sleep_time_milli), eveil: mn(g.total_awake_time_milli),
       besoin: mn((b.baseline_milli || 0) + (b.need_from_sleep_debt_milli || 0) + (b.need_from_recent_strain_milli || 0) + (b.need_from_recent_nap_milli || 0)) || null,
       perf: a1(s.score.sleep_performance_percentage), regul: a1(s.score.sleep_consistency_percentage), effic: a1(s.score.sleep_efficiency_percentage), resp: a1(s.score.respiratory_rate, 1) });
   }
