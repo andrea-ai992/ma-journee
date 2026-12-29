@@ -4,7 +4,7 @@ on:
     paths: ['mac/**', '.github/workflows/appli-mac.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   fabriquer:
     strategy:
@@ -35,3 +35,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'photos-${{ matrix.machine }}', path: photos }
+      # Une branche à part, refaite à chaque fois : l'appli prête à installer et les photos des essais (données inventées).
+      - name: Ranger l'appli et les photos
+        if: always()
+        run: |
+          mkdir range; cp dist/Ma-journee-Mac.zip range/ || true
+          for f in photos/*.png; do sips -Z 1920 -s format jpeg -s formatOptions 85 "$f" --out "range/$(basename "$f" .png).jpg" >/dev/null || true; done
+          cd range; git init -q -b fabrique; git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Appli Mac fabriquée depuis ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "fabrique:fabrique-${{ matrix.machine }}"

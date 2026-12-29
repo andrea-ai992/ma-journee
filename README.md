@@ -49,5 +49,5 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 - `mac/main.swift` : la fenêtre, le menu et la barre du haut (Liquid Glass à partir de macOS 26, flou classique avant, macOS 14 au minimum). `mac/verre.css` : l'habillage en verre de la page, ajouté par l'appli seulement. `mac/pont.js` : relie la page au menu natif.
 - L'appli ouvre la même adresse que le site : même compte, mêmes données, et les changements du site y arrivent seuls. Elle garde la dernière version sur le Mac pour s'ouvrir sans connexion.
 - Le menu natif lit `#nav` et ses boutons `data-a="tab:…"`, `vite` et `data`. Si leurs noms changent, revoir `mac/pont.js`.
-- Un envoi qui touche `mac/` la fabrique et l'essaie sur un vrai macOS (Actions, « Appli Mac »). Le fichier à installer est dans les résultats, sous `appli-mac-macos-26`.
+- Un envoi qui touche `mac/` la fabrique et l'essaie sur un vrai macOS (Actions, « Appli Mac »). Le fichier à installer est `Ma-journee-Mac.zip`, dans la branche `fabrique-macos-26`, refaite à chaque fois.
 - Elle n'est pas validée par Apple (il faut un compte développeur payant) : à la première ouverture, Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
