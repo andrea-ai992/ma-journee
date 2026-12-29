@@ -39,4 +39,5 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 
 - Mise en place, une seule fois : lancer `comptes/ma_journee_whoop.sql` dans SQL Editor ; créer la fonction `ma-journee-whoop` dans Edge Functions avec le contenu de `serveur/ma-journee-whoop/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte) ; ajouter les secrets `WHOOP_CLIENT_ID` et `WHOOP_CLIENT_SECRET` dans Edge Functions, Secrets. Jamais dans ce dépôt, qui est public.
 - Chez Whoop (developer-dashboard.whoop.com) : adresse de retour `https://andrea-ai992.github.io/ma-journee/`, accès recovery, cycles, sleep, workout, body_measurement et offline. Sans validation de Whoop, 10 personnes au plus.
+- Un même Whoop ne peut être relié qu'à un seul compte (colonne `whoop_id`, unique). Le relais refuse si Whoop est resté ouvert au nom de quelqu'un d'autre.
 - Les chiffres ne sont pas gardés en ligne. Les conditions de Whoop interdisent les copies permanentes et limitent l'usage avec l'IA : ne pas les mettre dans `S`, qui est synchronisé, sauvegardé et lu par l'IA.

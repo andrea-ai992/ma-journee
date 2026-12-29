@@ -16,6 +16,8 @@ create table if not exists public.ma_journee_whoop (
   qui       text,
   maj       timestamptz not null default now()
 );
+-- Un même Whoop ne peut être relié qu'à un seul compte Ma journée.
+alter table public.ma_journee_whoop add column if not exists whoop_id text unique;
 alter table public.ma_journee_whoop enable row level security;
 revoke all on public.ma_journee_whoop from public, anon, authenticated;
 grant select, insert, update, delete on public.ma_journee_whoop to service_role;

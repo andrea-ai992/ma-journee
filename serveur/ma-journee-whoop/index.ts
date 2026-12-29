@@ -17,12 +17,15 @@ class Souci extends Error { code: number; constructor(code: number, m: string) {
 const dors = (ms: number) => new Promise((f) => setTimeout(f, ms));
 const net = (u: string, o: RequestInit = {}) => fetch(u, { ...o, signal: AbortSignal.timeout(15000) });
 
+const PRIS = 'Ce Whoop est déjà relié à un autre compte Ma journée. Pour relier le tien, déconnecte-toi d’abord de Whoop dans ce navigateur, puis recommence.';
+
 // ---- table des jetons
-type Ligne = { user_id: string; acces: string | null; renouv: string | null; expire: string | null; tour: number; perdu: boolean; qui: string | null };
+type Ligne = { user_id: string; acces: string | null; renouv: string | null; expire: string | null; tour: number; perdu: boolean; qui: string | null; whoop_id: string | null };
 async function table(q: string, method = 'GET', body?: unknown, prefer = 'return=representation'): Promise<Ligne[]> {
   const r = await net(env('SUPABASE_URL') + '/rest/v1/ma_journee_whoop' + q, {
     method, headers: { ...cle(), 'Content-Type': 'application/json', Prefer: prefer }, body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (r.status === 409) throw new Souci(423, PRIS);
   if (!r.ok) { console.error('table', method, r.status); throw new Souci(500, 'Le rangement du lien ne répond pas.'); }
   return r.status === 204 ? [] : await r.json();
 }
@@ -116,6 +119,16 @@ async function lire(l: Ligne) {
   return range(rec, som, cyc, sea, corps);
 }
 
+// À qui est ce Whoop ? Son numéro est sur chaque mesure. Vide si le bracelet n'a encore rien envoyé.
+async function proprio(t: string) {
+  for (const p of ['/cycle', '/recovery', '/activity/sleep', '/activity/workout']) {
+    const r = await net(API + p + '?limit=1', { headers: { Authorization: 'Bearer ' + t } });
+    if (r.status === 403 || r.status === 404) continue;
+    if (!r.ok) throw new Souci(502, 'Whoop ne répond pas. Recommence dans quelques minutes.');
+    const id = (await r.json())?.records?.[0]?.user_id; if (id) return String(id);
+  }
+  return null;
+}
 // ---- actions
 const ETAT = /^[A-Za-z0-9]{8}$/;
 const alea = () => { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let o = ''; while (o.length < 8) for (const x of crypto.getRandomValues(new Uint8Array(16))) if (x < 248 && o.length < 8) o += A[x % 62]; return o; };
@@ -137,13 +150,20 @@ const ACT: Record<string, (b: X, req: Request) => Promise<unknown>> = {
     if (!l) throw new Souci(410, perime);
     const j = await jetons({ grant_type: 'authorization_code', code: b.code, redirect_uri: RETOUR });
     if (!j.ok) throw new Souci(502, 'Whoop n’a pas confirmé la connexion. Recommence.');
-    await table('?user_id=eq.' + l.user_id, 'PATCH', { ...j.ok, tour: l.tour + 1, perdu: false, verrou: null, maj: new Date().toISOString() });
+    // Sur un appareil partagé, Whoop peut être resté ouvert au nom de quelqu'un d'autre : ce Whoop-là est refusé, rien n'est enregistré.
+    const whoop_id = await proprio(j.ok.acces);
+    if (whoop_id && (await table(`?whoop_id=eq.${encodeURIComponent(whoop_id)}&user_id=neq.${l.user_id}`)).length) throw new Souci(423, PRIS);
+    await table('?user_id=eq.' + l.user_id, 'PATCH', { ...j.ok, whoop_id, tour: l.tour + 1, perdu: false, verrou: null, maj: new Date().toISOString() });
     return { ok: true };
   },
   async lire(_b, req) {
     const u = await compte(req), l = await ligne(u.id);
     if (!l || !l.renouv) return { relie: false, perdu: !!l?.perdu };
-    try { return { relie: true, ...(await lire(l)) }; } catch (e) { if (e instanceof Souci && e.code === 409) return { relie: false, perdu: true }; throw e; }
+    try {
+      // Bracelet encore vide au moment du lien : on vérifie dès les premières mesures.
+      if (!l.whoop_id) { const whoop_id = await proprio(await acces(l)); if (whoop_id) try { await table('?user_id=eq.' + u.id, 'PATCH', { whoop_id }); } catch (e) { if (e instanceof Souci && e.code === 423) await table('?user_id=eq.' + u.id, 'DELETE', undefined, 'return=minimal'); throw e; } }
+      return { relie: true, ...(await lire((await ligne(u.id)) || l)) };
+    } catch (e) { if (e instanceof Souci && e.code === 409) return { relie: false, perdu: true }; throw e; }
   },
   async couper(_b, req) {
     const u = await compte(req), l = await ligne(u.id); if (!l) return { ok: true };
