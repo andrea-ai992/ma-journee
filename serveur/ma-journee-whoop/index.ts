@@ -27,7 +27,7 @@ async function table(q: string, method = 'GET', body?: unknown, prefer = 'return
   });
   if (r.status === 409) throw new Souci(423, PRIS);
   if (!r.ok) { console.error('table', method, r.status); throw new Souci(500, 'Le rangement du lien ne répond pas.'); }
-  return r.status === 204 ? [] : await r.json();
+  const t = await r.text(); return t ? JSON.parse(t) : []; // vide avec return=minimal, même en 201
 }
 const ligne = async (id: string) => (await table('?user_id=eq.' + id))[0];
 
