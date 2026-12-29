@@ -70,7 +70,7 @@ struct Menu: View {
                 }
             }
         }
-        .padding(.horizontal, 10).padding(.top, 50).padding(.bottom, 10)
+        .padding(.horizontal, 10).padding(.top, 58).padding(.bottom, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -88,24 +88,6 @@ struct Menu: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(o.on ? .isSelected : [])
     }
-}
-
-/// Le panneau de gauche : Liquid Glass à partir de macOS 26, flou classique avant.
-func panneau(_ v: NSView) -> NSView {
-    if #available(macOS 26.0, *) {
-        let g = NSGlassEffectView()
-        g.cornerRadius = 20
-        g.contentView = v
-        return g
-    }
-    let f = NSVisualEffectView()
-    f.material = .sidebar; f.blendingMode = .withinWindow; f.state = .active
-    f.wantsLayer = true; f.layer?.cornerRadius = 20; f.layer?.cornerCurve = .continuous; f.layer?.masksToBounds = true
-    v.translatesAutoresizingMaskIntoConstraints = false
-    f.addSubview(v)
-    NSLayoutConstraint.activate([v.leadingAnchor.constraint(equalTo: f.leadingAnchor), v.trailingAnchor.constraint(equalTo: f.trailingAnchor),
-                                 v.topAnchor.constraint(equalTo: f.topAnchor), v.bottomAnchor.constraint(equalTo: f.bottomAnchor)])
-    return f
 }
 
 /// Des couleurs douces derrière la page, pour que le verre ait quelque chose à laisser passer même sur un fond d'écran gris.
@@ -176,7 +158,8 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
 
         let fond = NSVisualEffectView()
         fond.material = .underWindowBackground; fond.blendingMode = .behindWindow; fond.state = .active
-        let gauche = panneau(NSHostingView(rootView: Menu(e: etat).ignoresSafeArea()))
+        // Le menu est posé sur le même fond que la page, sans panneau ni bord : la fenêtre ne fait qu'une seule surface.
+        let gauche = NSHostingView(rootView: Menu(e: etat).ignoresSafeArea())
         let couleurs = Couleurs()
         for v in [couleurs, page!, gauche] { v.translatesAutoresizingMaskIntoConstraints = false; fond.addSubview(v) }
         bord = page.leadingAnchor.constraint(equalTo: fond.leadingAnchor)
@@ -186,7 +169,7 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
             bord, page.trailingAnchor.constraint(equalTo: fond.trailingAnchor),
             page.topAnchor.constraint(equalTo: fond.topAnchor), page.bottomAnchor.constraint(equalTo: fond.bottomAnchor),
             gauche.leadingAnchor.constraint(equalTo: fond.leadingAnchor, constant: 8), gauche.widthAnchor.constraint(equalToConstant: 226),
-            gauche.topAnchor.constraint(equalTo: fond.topAnchor, constant: 8), gauche.bottomAnchor.constraint(equalTo: fond.bottomAnchor, constant: -8),
+            gauche.topAnchor.constraint(equalTo: fond.topAnchor), gauche.bottomAnchor.constraint(equalTo: fond.bottomAnchor),
         ])
         fenetre.contentView = fond
         fenetre.center()
