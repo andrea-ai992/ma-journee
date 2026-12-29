@@ -111,7 +111,7 @@ const ACT: Record<string, (b: X, req: Request) => Promise<unknown>> = {
   },
   async essai(b, req) {
     const u = await compte(req), a = (await miens(u)).find((x) => x.adresse === b.adresse); if (!a) throw new Souci(410, 'Cet appareil n’est plus activé. Active-le de nouveau.');
-    const r = await envoie(await cles(), a, 'Ma journée', 'Les notifications marchent sur cet appareil.', 'essai');
+    const r = await envoie(await cles(), a, String(b.titre || '🔔 Exemple de rappel').slice(0, 120), String(b.texte || 'Tes rappels arriveront ici').slice(0, 200), 'essai');
     if (r < 0) { await oublie(a.adresse); throw new Souci(410, 'Cet appareil n’est plus activé. Active-le de nouveau.'); }
     if (!r) throw new Souci(502, 'La notification n’est pas partie. Réessaie dans un moment.');
     return { ok: true };

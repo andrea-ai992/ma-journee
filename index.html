@@ -394,7 +394,7 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
       if(ret.run||!ret.qui)return h('Whoop')+'<p class="dim" role="status">Un instant…</p></div>';
       return h('Relier ton Whoop ?')+`<p>Tes données Whoop seront visibles dans le compte Ma journée de <b>${esc(ret.qui)}</b>.</p><p class="dim">Continue seulement si ce compte est le tien.</p>${b('whf','Oui, c’est mon compte','go','type="button"')}${b('close','Non, annuler','','type="button"')}</div>`}}})();
 // ---- mise à jour automatique
-const VER='9a5caa2ff797';
+const VER='855703f09e5d';
 const MAJ=(()=>{const K='ma-journee-maj',born=Date.now();let next='',last=0,busy=false;
   const mem=()=>{try{return JSON.parse(sessionStorage.getItem(K))||{}}catch{return{}}};
   const free=()=>!typing()&&!$('dlg').open&&!U.draft&&!U.pre&&!U.prop&&!U.busy&&!U.rv&&!U.run&&(S.prefs.main?.begun||Date.now()-born<4000);
@@ -710,15 +710,21 @@ const NT=(()=>{const K='ma-journee-notif',rd=()=>{try{return JSON.parse(localSto
   const ici=()=>{const x=rd();return!!x&&CPT.on()&&x.id===CPT.moi().id&&sait()&&Notification.permission==='granted'},push=()=>!!S.prefs.rappels?.push;
   const at=(d,s,al)=>{const[y,m,j]=d.split('-').map(Number);return al>0&&al<1440?new Date(y,m-1,j,0,s).getTime()-al*60000:new Date(y,m-1,j,0,s-al).getTime()};
   const jl=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'});
+  // Un symbole selon le nom, pour reconnaître le rappel d'un coup d'œil. Le premier qui convient gagne.
+  const SYM=[[/^(appel|telephon|rappel)/,'📞'],[/dentist|orthodont/,'🦷'],[/\b(kine|osteo|massage|spa\b)/,'💆'],[/pharmacie|medicament|vaccin/,'💊'],[/veto|veterinaire|chien|\bchat\b/,'🐾'],[/medecin|docteur|\bdr\b|hopital|clinique|ophtalmo|dermato|cardiolog|radiolog|\birm\b|prise de sang|consultation/,'🩺'],[/coiff|barbier/,'💇'],[/anniv/,'🎂'],[/golf|practice/,'⛳'],[/muscu|\bgym\b|fitness|crossfit|\bsport/,'🏋️'],[/course a pied|courir|footing|jogging|running|marathon/,'🏃'],[/velo|cyclisme|\bvtt\b/,'🚴'],[/natation|piscine|nager/,'🏊'],[/tennis|padel|squash|badminton/,'🎾'],[/\bfoot/,'⚽'],[/basket/,'🏀'],[/yoga|pilates|medit/,'🧘'],[/\bski/,'⛷️'],[/boxe/,'🥊'],[/\b(au|le|du) marche\b|marche de noel/,'🛒'],[/rando|\bmarche|\bmarcher|balade|promenade/,'🥾'],[/\b(avion|vol|aeroport)\b/,'✈️'],[/\b(train|tgv|gare)\b/,'🚆'],[/vacances|voyage|week-?end|hotel/,'🧳'],[/resto|restaurant|dejeuner|diner|brunch|\brepas\b/,'🍽️'],[/\b(cafe|petit.dej)/,'☕'],[/apero|\bbar\b|soiree|fete/,'🥂'],[/cine|film/,'🎬'],[/concert|musique|piano|guitare/,'🎵'],[/theatre|spectacle|musee|\bexpo(sition)?\b/,'🎭'],[/courses|supermarche|\bdrive\b/,'🛒'],[/garage|voiture|controle technique|permis/,'🚗'],[/banque|impot|comptable|assurance/,'🏦'],[/mairie|prefecture|notaire|avocat|passeport/,'🏛️'],[/ecole|\bcours\b|examen|\bformation|revis/,'📚'],[/colis|livraison|\bposte\b/,'📦'],[/menage|ranger|lessive/,'🧹'],[/plombier|electricien|travaux|bricol/,'🔧'],[/reunion|visio|meeting|entretien|travail|bureau|client|presentation/,'💼'],[/priere|messe|mosquee|eglise/,'🙏']];
+  const SH={soleil:'☀️',montagne:'⛰️',verre:'💧',etirement:'🤸',livre:'📖',lune:'🌙',haltere:'🏋️',telephone:'📱',tasse:'☕',coeur:'❤️',crayon:'✍️',chrono:'⏱️',velo:'🚴',nage:'🏊',yoga:'🧘',ballon:'⚽',basket:'🏀',raquette:'🎾',gant:'🥊',musique:'🎵',sommet:'🏔️',flocon:'❄️',golf:'⛳',goutte:'💧',flamme:'🔥',feuille:'🌿',pomme:'🍎',maison:'🏠',lit:'🛏️',vague:'🌊',argent:'💰',patte:'🐾',mallette:'💼',souffle:'🌬️',etoile:'⭐'};
+  const orne=(n,x)=>/^\p{Extended_Pictographic}/u.test(n)?n:x+' '+n,symb=(n,x)=>orne(n,SYM.find(([re])=>re.test(flat(n)))?.[1]||x);
+  // Première ligne : quand. Deuxième ligne : les heures.
+  const dans=m=>m<60?m+' minute'+(m>1?'s':''):m%60?D(m):m/60+' heure'+(m>60?'s':'');
   // Rappels à venir : 60 jours pour l'agenda, 14 pour les habitudes. La liste est refaite à chaque ouverture.
   function liste(){const n=Date.now(),t0=today(),p=RP.o(),m=new Map(),mets=(k,q,titre,texte)=>{if(q>n+5000&&q<n+60*864e5)m.set(k+'/'+q/60000,{cle:k+'/'+q/60000,quand:q,titre,texte})};
-    const heure=(k,x,d,s)=>{for(const al of alE(x))mets(k,at(d,s,al),x.name,al===0?'C’est l’heure : '+T(s)+'.':al<1440?'Dans '+D(al)+', à '+T(s)+'.':al===1440?'Demain à '+T(s)+'.':cap(jl(d))+' à '+T(s)+'.')};
-    for(let i=0;i<=91;i++){const d=add(t0,i);for(const e of evOn(d))heure('e/'+e.id,e,d,num(e.s));
-      for(const e of adOn(d))if(e.st===d)for(const al of alE(e))mets('e/'+e.id,at(d,0,al),e.name,al<0?'C’est aujourd’hui.':al<1440?'C’est demain.':'C’est le '+jl(d)+'.');
+    const NL=String.fromCharCode(10),heure=(k,x,d,s,e,sy)=>{const h=T(s)+(e>s?' → '+T(e):'');for(const al of alE(x))mets(k,at(d,s,al),symb(x.name,sy),(al===0?'C’est maintenant':al<1440?'Dans '+dans(al):al===1440?'Demain':cap(jl(d)))+NL+h)};
+    for(let i=0;i<=91;i++){const d=add(t0,i);for(const e of evOn(d))heure('e/'+e.id,e,d,num(e.s),num(e.e),'📅');
+      for(const e of adOn(d))if(e.st===d)for(const al of alE(e))mets('e/'+e.id,at(d,0,al),symb(e.name,'📅'),(al<0?'Aujourd’hui':al<1440?'Demain':cap(jl(d)))+NL+'Toute la journée');
       if(i>13)continue;
-      if(p.ha)for(const h of habits())if(h.kind!=='limit'&&h.per!=='week'&&hT(h)!==null&&onD(h,d)&&!(d===t0&&val(h,d)>=tgt(h)))mets('h/'+h.id,at(d,hT(h),0),h.name,'C’est l’heure de ton habitude.');
-      const so=fromT(p.soir);if(so!==null&&!(d===t0&&Number.isInteger(S.days[d]?.mood)))mets('soir',at(d,so,0),'Mon bilan du soir','Une minute pour noter ta journée.')}
-    for(const t of L('tasks'))if(!t.done&&t.date&&t.date>=t0&&hasH(t))heure('t/'+t.id,t,t.date,t.start);
+      if(p.ha)for(const h of habits())if(h.kind!=='limit'&&h.per!=='week'&&hT(h)!==null&&onD(h,d)&&!(d===t0&&val(h,d)>=tgt(h)))mets('h/'+h.id,at(d,hT(h),0),orne(h.name,SH[h.icon]||'⭐'),'C’est le moment'+(h.unit?NL+'Objectif : '+hG(h):''));
+      const so=fromT(p.soir);if(so!==null&&!(d===t0&&Number.isInteger(S.days[d]?.mood)))mets('soir',at(d,so,0),'🌙 Ton bilan du soir','Comment s’est passée ta journée ?'+NL+'Une minute suffit pour la noter')}
+    for(const t of L('tasks'))if(!t.done&&t.date&&t.date>=t0&&hasH(t))heure('t/'+t.id,t,t.date,t.start,Math.min(1439,t.start+num(t.dur,30)),'📝');
     return[...m.values()].sort((a,c)=>a.quand-c.quand).slice(0,500)}
   // Après chaque synchronisation réussie : tous les appareils ont alors la même liste.
   async function pose(){if(!ready||!CPT.on()||!CPT.mine()||!push()||!navigator.onLine)return;const l=liste(),h=JSON.stringify(l);if(h===fait)return;
@@ -737,7 +743,7 @@ const NT=(()=>{const K='ma-journee-notif',rd=()=>{try{return JSON.parse(localSto
   const oublie=async()=>{localStorage.removeItem(K);try{await(await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.unsubscribe()}catch{}};
   const dis=t=>{const m=$('ntm');if(m)m.textContent=t},page=()=>{if(U.dlg?.kind==='rap'){const y=$('dlg').scrollTop;open('rap','1');$('dlg').scrollTop=y;RP.prep()}else if(!$('dlg').open)render()};
   const essaie=async f=>{if(occ)return;occ=true;dis('Un instant…');try{const t=await f();page();dis(t||'')}catch(e){page();dis(e.known?e.message:navigator.onLine?'Ça n’a pas marché. Réessaie dans un moment.':'Il faut Internet pour cette étape.')}finally{occ=false}};
-  const essai=async()=>{await CPT.rappels({a:'essai',adresse:rd()?.adresse||''});return'Essai envoyé. Il arrive dans quelques secondes.'};
+  const essai=async()=>{await CPT.rappels({a:'essai',adresse:rd()?.adresse||'',titre:'🔔 Exemple de rappel',texte:'Dans 1 heure'+String.fromCharCode(10)+'15:00 → 16:00'});return'Essai envoyé. Il arrive dans quelques secondes.'};
   return{liste,apres,pret:push,
     etat:()=>ici()?'Activées sur cet appareil. Choisis combien de temps avant':push()?'Activées sur un autre appareil. Choisis combien de temps avant':'Être prévenu avant tes rendez-vous',
     // L'accord se demande tout de suite après le toucher, sinon l'iPhone le refuse.
