@@ -20,6 +20,7 @@ exec(open('maj.py').read())
 exec(open('hors.py').read())
 exec(open('comptes.py').read())
 exec(open('whoop.py').read())
+exec(open('voix.py').read())
 import hashlib
 s=s.replace('@@VER@@',hashlib.sha256(s.encode()).hexdigest()[:12])
 open('site/index.html','w').write(s)
