@@ -210,6 +210,14 @@ final class Appli: NSObject, NSApplicationDelegate, NSWindowDelegate, NSToolbarD
     func ouvrir() { page.loadSimulatedRequest(URLRequest(url: site), responseHTML: Copie.lire()) }
     func va(_ a: String) { if !etat.ailleurs { page.evaluateJavaScript("window.__mac&&__mac('\(a)')", completionHandler: nil) } }
 
+    /// En revenant sur l'appli, elle va chercher tout de suite ce qui a changé sur l'iPhone ou le site (sinon, une fois par minute).
+    var dernier = Date.distantPast
+    func applicationDidBecomeActive(_ n: Notification) {
+        guard page != nil, !etat.ailleurs, Date().timeIntervalSince(dernier) > 10 else { return }
+        dernier = Date()
+        page.evaluateJavaScript("navigator.onLine&&dispatchEvent(new Event('online'))", completionHandler: nil)
+    }
+
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows v: Bool) -> Bool { if !v { fenetre.makeKeyAndOrderFront(nil) }; return true }
     func applicationSupportsSecureRestorableState(_ a: NSApplication) -> Bool { true }
 
