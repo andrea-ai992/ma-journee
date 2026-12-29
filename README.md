@@ -57,9 +57,10 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 
 ## Agents et voix
 
-- Les agents AnDy, Scheduler, Priorités, ReportBot et DataMiner viennent de TRACKR (`andrea-ai992/trackr-ai-hub`). Leurs compétences sont reformulées dans le relais. À l'origine, sous licence MIT : msitarzewski/agency-agents, alirezarezvani/claude-skills, wshobson/agents, phuryn/pm-skills, K-Dense-AI, abdiraimov-otabek/dashboard-design-skill.
-- IA gratuite de Groq, sans moyen de paiement. Mise en place, une seule fois : créer la fonction `ma-journee-agents` dans Supabase, Edge Functions, avec le contenu de `serveur/ma-journee-agents/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte) ; ajouter le secret `GROQ_API_KEY` dans Edge Functions, Secrets. Jamais dans ce dépôt, qui est public.
-- Un changement du relais doit être recollé et déployé dans Supabase : un envoi sur `main` ne met à jour que l'appli.
+- Les agents viennent de TRACKR (`andrea-ai992/trackr-ai-hub`) : AnDy, TriJournée, CarnetSport, CoachHabitudes, Scheduler, Priorités et ReportBot. C'est le robot Discord de TRACKR qui répond, avec son IA gratuite (Groq). Aucune clé à coller, aucun compte à relier. Consignes et formats : `bot/journee.js` dans TRACKR. Ce qu'on apprend à ces agents sur Discord sert aussi ici.
+- Chemin : l'appli dépose la demande dans le relais `ma-journee-agents` ; le robot vient la chercher, répond, et la ligne est effacée. Le robot signe avec une clé tirée de son jeton Discord ; le relais lit la moitié publique sur `trackr-app-nu.vercel.app/api/memory?type=journee`.
+- Mise en place, une seule fois, dans Supabase (projet « appli-cuisine ») : lancer `comptes/ma_journee_agents.sql` dans SQL Editor, puis créer la fonction `ma-journee-agents` avec `serveur/ma-journee-agents/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte et le robot). Aucun secret à créer.
+- Un changement du relais doit être recollé et déployé dans Supabase. Un changement des consignes passe par une pull request dans TRACKR, puis la mise à jour du robot.
 - Chaque personne active ses agents dans Réglages. Sans eux, sans réseau ou quand le quota gratuit est fini, l'appli comprend les phrases simples avec ses propres règles.
 - Toute action passe par `FAIT` dans `voix.js`, qui la vérifie. Une suppression demande toujours un oui.
 - Aucun chiffre Whoop dans ce qui est envoyé (`vus`, `not` et `gW` dans le module `IA`).
