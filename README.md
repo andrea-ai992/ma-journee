@@ -13,12 +13,15 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | Les écrans et la connexion des comptes | `sources/comptes.py` |
 | La synchronisation entre appareils | `sources/sync.py`, complété par `sources/comptes.py` |
 | Le rangement en ligne des comptes | `comptes/ma_journee_donnees.sql` |
+| Les écrans Whoop | `sources/whoop.py` |
+| Le relais privé avec Whoop (Supabase) | `serveur/ma-journee-whoop/index.ts`, table dans `comptes/ma_journee_whoop.sql` |
+| Les tests Whoop | `tests/whoop.test.js`, `tests/whoop-relais.test.mjs` |
 | Les tests des comptes | `tests/comptes.test.js` |
 | Les tests de l'ajout rapide (sport reconnu) | `tests/ajout-rapide.test.js` |
 
 ## Modifier l'appli
 
-    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && cp site/* ..
+    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && node ../tests/whoop.test.js && node ../tests/whoop-relais.test.mjs && cp site/* ..
 
 Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seules.
 
@@ -31,3 +34,9 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 - Pas d'e-mail pour un mot de passe oublié : l'envoi inclus dans Supabase n'écrit qu'aux membres de l'équipe. Il faudrait un service d'envoi.
 - Sur l'appareil : `ma-journee-compte` (connexion), `ma-journee-v1` (données à l'écran), `ma-journee-range-…` (données des autres comptes de cet appareil).
 - Les appareils reliés avec l'ancienne clé GitHub (`ma-journee-donnees`) continuent jusqu'à la connexion à un compte.
+
+## Whoop
+
+- Mise en place, une seule fois : lancer `comptes/ma_journee_whoop.sql` dans SQL Editor ; créer la fonction `ma-journee-whoop` dans Edge Functions avec le contenu de `serveur/ma-journee-whoop/index.ts`, « Verify JWT » désactivé (elle vérifie elle-même le compte) ; ajouter les secrets `WHOOP_CLIENT_ID` et `WHOOP_CLIENT_SECRET` dans Edge Functions, Secrets. Jamais dans ce dépôt, qui est public.
+- Chez Whoop (developer-dashboard.whoop.com) : adresse de retour `https://andrea-ai992.github.io/ma-journee/`, accès recovery, cycles, sleep, workout, body_measurement et offline. Sans validation de Whoop, 10 personnes au plus.
+- Les chiffres ne sont pas gardés en ligne. Les conditions de Whoop interdisent les copies permanentes et limitent l'usage avec l'IA : ne pas les mettre dans `S`, qui est synchronisé, sauvegardé et lu par l'IA.

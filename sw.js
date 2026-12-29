@@ -4,6 +4,8 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{awa
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>/^ma-journee-[0-9]+$/.test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const vide=()=>new Response('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ma journée</title><body style="font:18px/1.5 -apple-system,sans-serif;padding:80px 24px;background:#ebeaef;color:#16161a"><h1 style="font-size:26px">Pas encore prête sans connexion</h1><p>Ouvre l’appli une fois avec Internet. Ensuite, elle marchera partout. Tes données sont toujours là.</p>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),base=new URL('./',location);if(q.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return;
+  // Page à part : ce n'est pas l'appli.
+  if(/[/]confidentialite[.]html$/.test(u.pathname))return;
   const nav=q.mode==='navigate',page=nav||u.pathname===base.pathname,k=page?base.href:base.origin+u.pathname,old=caches.open(C).then(c=>c.match(k)).catch(()=>{});
   // Rappels : fichier préparé par la page, sur l'appareil seulement.
   if(/[/]rappels[.]ics$/.test(u.pathname)){e.respondWith(caches.open('ma-journee-rappels').then(c=>c.match(base.origin+u.pathname)).then(r=>r||fetch(q)));return}
