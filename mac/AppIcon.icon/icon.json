@@ -1,0 +1,13 @@
+{
+  "fill" : { "solid" : "srgb:0.08627,0.08627,0.10196,1.00000" },
+  "groups" : [
+    { "layers" : [ { "image-name" : "coche.svg", "name" : "coche", "glass" : false } ],
+      "shadow" : { "kind" : "none", "opacity" : 0 }, "translucency" : { "enabled" : false, "value" : 0 } },
+    { "layers" : [
+        { "image-name" : "blanc.svg", "name" : "blanc" },
+        { "image-name" : "jaune.svg", "name" : "jaune" },
+        { "image-name" : "orange.svg", "name" : "orange" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 }, "translucency" : { "enabled" : true, "value" : 0.25 } }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

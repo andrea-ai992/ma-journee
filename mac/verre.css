@@ -1,0 +1,31 @@
+/* Habillage « verre » de l'appli Mac. Ajouté par l'appli, jamais par le site : l'iPhone et le navigateur ne changent pas. */
+:root{--bg:transparent;--sb:248px;--card:#ffffff9e;--btn:#ffffff9e;--line:#16161a1a;--low:#16161a12;--dim:#474750;--verre:inset 0 0 0 .5px #ffffffb3,inset 0 1px 0 #ffffffe6,0 1px 2px #16161a0d,0 8px 24px #16161a12}
+html,body,#app{background:transparent!important}
+#top,#app>nav{display:none!important}
+#app{max-width:none!important;padding:0!important}
+@media(max-width:999px){#app{padding-left:var(--sb)!important}main{padding-top:56px!important}}
+@media(min-width:1000px){#app,body.deb #app{grid-template-columns:var(--sb) minmax(0,1fr)!important}main{padding-top:56px!important}}
+/* Le contenu s'efface sous la barre du haut au lieu d'être coupé net. */
+main{-webkit-mask-image:linear-gradient(#0000 10px,#000 54px);mask-image:linear-gradient(#0000 10px,#000 54px)}
+main::-webkit-scrollbar{display:none}
+.card,.tk,.lst,.hb>div,.hw>div,.wv>div,.tyr,.exo,.pv,.fold,.ti,.wg,.wk,dialog .link{--btn:#16161a12}
+.card,.lst,.tk,.wg,.ti,.link:not(.dk),.fold,.gs,.hw>div,.wv>div,.pls,.fx1,.strip,.tyr,.pv,.next{box-shadow:var(--verre)}
+.link:not(.dk),.card,.lst,.tk{background-color:var(--card)}
+main .card,main .lst{background-color:var(--card)}
+.strip.wd,.strip:not(.wd),.pls,.fx1,main .big{background:var(--card)!important}
+.card .card,.lst .card,.wg .card{box-shadow:none}
+.wa{background:color-mix(in srgb,var(--c) 26%,#ffffffa6)}.ti>i{background:color-mix(in srgb,var(--c,#4da3f5) 46%,#ffffff8c)}
+.wh .q button,.chip:not([style*="--c"]),.wk span,.sj{background-color:#16161a12!important}.wh .q .y{background-color:var(--c)!important}
+.goal,.jd i,.ti.lim>i{background-color:#16161a24}
+.gm button{background:#ffffff66!important}.gm button:hover{background:#ffffffb3!important}
+.go,.link.dk,.clay,.ck .on{background:#16161ae0}.go,.link.dk{box-shadow:inset 0 0 0 .5px #ffffff40,inset 0 1px 0 #ffffff59,0 8px 24px #16161a26}
+main button:not(.on,.go,.txt,.lk,.y,.sq):active{filter:brightness(.97)}
+/* La barre collée en bas : elle doit cacher ce qui défile dessous. */
+.dock,.foot{background:#f1f0f5cc!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:22px}
+/* Fiches : du vrai verre au-dessus de la page. */
+dialog{--card:#ffffffb8;--btn:#ffffffb8;background:#f3f2f7c7;-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:inset 0 0 0 .5px #ffffffcc,inset 0 1px 0 #fff,0 0 0 .5px #16161a26,0 30px 80px #16161a4d}
+dialog .card,dialog .tk,dialog .hp3 .n,dialog .big{background:#ffffffc7!important}
+dialog::backdrop{background:#16161a2e}
+@media(prefers-reduced-transparency:reduce){:root{--card:#fff;--btn:#fff}dialog{background:#ebeaef}.dock,.foot{background:#ebeaef!important}}
+.hw>.hd{box-shadow:none}
+@media(min-width:1000px){dialog{left:var(--sb)}}

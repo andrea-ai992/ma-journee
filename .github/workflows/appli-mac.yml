@@ -1,0 +1,34 @@
+name: Appli Mac
+on:
+  push:
+    paths: ['mac/**', '.github/workflows/appli-mac.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fabriquer:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabriquer l'appli
+        run: |
+          xcodebuild -version
+          mac/build.sh "$PWD/dist"
+          lipo -archs "dist/Ma journée.app/Contents/MacOS/MaJournee"; ls -R "dist/Ma journée.app"
+          ditto -c -k --keepParent "dist/Ma journée.app" "dist/Ma-journee-Mac.zip"
+      - name: Fabriquer la version d'essai
+        run: mac/build.sh "$PWD/essai" ESSAI
+      - name: Essayer
+        run: |
+          mkdir photos; export MJ_PHOTOS="$PWD/photos"; X="essai/Ma journée.app/Contents/MacOS/MaJournee"
+          r=0
+          MJ_DONNEES="$PWD/mac/essai.js" "$X" || r=1
+          MJ_HORS_LIGNE=1 "$X" || r=1
+          exit $r
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: appli-mac, path: "dist/Ma-journee-Mac.zip" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: photos, path: photos }
