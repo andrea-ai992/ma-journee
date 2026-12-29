@@ -22,12 +22,14 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | Parler à ses agents : micro, compréhension, rangement | `sources/voix.js`, posé par `sources/voix.py` |
 | Le relais des agents (Supabase), avec leurs consignes | `serveur/ma-journee-agents/index.ts` |
 | Les tests de la voix et des agents | `tests/voix.test.js`, `tests/agents-relais.test.mjs` |
+| Les notifications | `sources/rappels.py`, `serveur/ma-journee-rappels/index.ts`, `comptes/ma_journee_rappels.sql` |
+| Les tests des notifications | `tests/rappels.test.js`, `tests/rappels-relais.test.mjs` |
 | Les tests des comptes | `tests/comptes.test.js` |
 | Les tests de l'ajout rapide (sport reconnu) | `tests/ajout-rapide.test.js` |
 
 ## Modifier l'appli
 
-    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && node ../tests/whoop.test.js && node ../tests/whoop-relais.test.mjs && node ../tests/voix.test.js && node ../tests/agents-relais.test.mjs && cp site/* ..
+    cd sources && python3 build.py && node ../tests/comptes.test.js && node ../tests/ajout-rapide.test.js && node ../tests/whoop.test.js && node ../tests/whoop-relais.test.mjs && node ../tests/voix.test.js && node ../tests/agents-relais.test.mjs && node ../tests/rappels.test.js && node ../tests/rappels-relais.test.mjs && cp site/* ..
 
 Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seules.
 
@@ -47,6 +49,15 @@ Un envoi sur `main` met en ligne. Les applis installées se mettent à jour seul
 - Chez Whoop (developer-dashboard.whoop.com) : adresse de retour `https://andrea-ai992.github.io/ma-journee/`, accès recovery, cycles, sleep, workout, body_measurement et offline. Sans validation de Whoop, 10 personnes au plus.
 - Un même Whoop ne peut être relié qu'à un seul compte (colonne `whoop_id`, unique). Le relais refuse si Whoop est resté ouvert au nom de quelqu'un d'autre.
 - Les chiffres ne sont pas gardés en ligne. Les conditions de Whoop interdisent les copies permanentes et limitent l'usage avec l'IA : ne pas les mettre dans `S`, qui est synchronisé, sauvegardé et lu par l'IA.
+
+## Notifications
+
+- Vraies notifications, appli fermée (Web Push). Sur iPhone, seulement depuis l'icône de l'écran d'accueil. `sources/rappels.py` calcule la liste des rappels à venir (60 jours pour l'agenda, 14 pour les habitudes) et l'envoie après chaque synchronisation. Chaque rendez-vous ou tâche peut avoir ses délais (`al`, en minutes avant le début) ; sinon ceux de Réglages, Notifications (`prefs/rappels`, `df`).
+- Un minuteur dans la base (`pg_cron`, tâche `ma-journee-rappels`) regarde chaque minute s'il y a un rappel à envoyer. Il ne réveille la fonction `ma-journee-rappels` que dans ce cas.
+- Mise en place, une seule fois, dans Supabase (projet « appli-cuisine ») : lancer `comptes/ma_journee_rappels.sql` dans SQL Editor, puis créer la fonction `ma-journee-rappels` avec `serveur/ma-journee-rappels/index.ts`, « Verify JWT » désactivé. Aucun secret à créer : la clé de signature est fabriquée au premier appel. Ne pas vider `ma_journee_rappels_cle`, sinon chaque appareil devra réactiver ses notifications.
+- Un changement du relais doit être recollé et déployé dans Supabase.
+- Pour tout arrêter : `select cron.unschedule('ma-journee-rappels');`
+- La fenêtre de l'appli Mac ne reçoit pas de notifications, mais ce qu'on y ajoute sonne sur le téléphone.
 
 ## Appli Mac
 
