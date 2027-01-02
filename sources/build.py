@@ -23,12 +23,13 @@ exec(open('whoop.py').read())
 exec(open('voix.py').read())
 exec(open('rappels.py').read())
 exec(open('ordi.py').read())
+exec(open('lever.py').read())
 import hashlib
 s=s.replace('@@VER@@',hashlib.sha256(s.encode()).hexdigest()[:12])
 open('site/index.html','w').write(s)
-open('site/manifest.webmanifest','w').write('{"name":"Ma journée","short_name":"Ma journée","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#ebeaef","theme_color":"#ebeaef","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}')
+open('site/manifest.webmanifest','w').write('{"name":"Ma journée","short_name":"Ma journée","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#556485","theme_color":"#556485","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}')
 open('site/sw.js','w').write('''// L'appli s'ouvre tout de suite avec la copie gardée sur l'appareil, réseau ou pas. La version en ligne la remplace ensuite.
-const C='ma-journee-2',F=['manifest.webmanifest','icon-180.png','icon-512.png'],neuf=u=>new Request(u,{cache:'reload'});
+const C='ma-journee-2',F=['manifest.webmanifest','icon-180.png','icon-512.png','lever.jpg'],neuf=u=>new Request(u,{cache:'reload'});
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.add(neuf('./'));await Promise.all(F.map(u=>c.add(neuf(u)).catch(()=>{})))}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>/^ma-journee-[0-9]+$/.test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const vide=()=>new Response('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ma journée</title><body style="font:18px/1.5 -apple-system,sans-serif;padding:80px 24px;background:#ebeaef;color:#16161a"><h1 style="font-size:26px">Pas encore prête sans connexion</h1><p>Ouvre l’appli une fois avec Internet. Ensuite, elle marchera partout. Tes données sont toujours là.</p>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
@@ -52,4 +53,5 @@ self.addEventListener('notificationclick',e=>{e.notification.close();const u=new
 import shutil
 shutil.copyfile('confidentialite.html','site/confidentialite.html')
 shutil.copyfile('villes.txt','site/villes.txt')
+shutil.copyfile('lever.jpg','site/lever.jpg')
 for n in(180,512):shutil.copyfile(f'icones/icon-{n}.png',f'site/icon-{n}.png')

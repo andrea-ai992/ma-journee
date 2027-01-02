@@ -14,6 +14,7 @@ Aucune donnée personnelle n'est dans ce dépôt.
 | La synchronisation entre appareils | `sources/sync.py`, complété par `sources/comptes.py` |
 | Le rangement en ligne des comptes | `comptes/ma_journee_donnees.sql` |
 | La mise en page sur ordinateur (site et appli Mac) | `sources/ordi.py` |
+| Le design du téléphone, « Lever » (moins de 1000 px) | `sources/lever.py`, `lever.js` (accueil et en-têtes), `lever.css`, `lever.jpg` (fond) |
 | Les écrans Whoop | `sources/whoop.py` |
 | Le relais privé avec Whoop (Supabase) | `serveur/ma-journee-whoop/index.ts`, table dans `comptes/ma_journee_whoop.sql` |
 | Les tests Whoop | `tests/whoop.test.js`, `tests/whoop-relais.test.mjs` |
