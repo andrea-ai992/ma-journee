@@ -1,5 +1,5 @@
 // L'appli s'ouvre tout de suite avec la copie gardée sur l'appareil, réseau ou pas. La version en ligne la remplace ensuite.
-const C='ma-journee-2',F=['manifest.webmanifest','icon-180.png','icon-512.png','lever.jpg'],neuf=u=>new Request(u,{cache:'reload'});
+const C='ma-journee-2',F=['manifest.webmanifest','icon-180.png','icon-512.png',...['lever','aurore','dunes','mer','brume','fonds'].map(x=>x+'.jpg')],neuf=u=>new Request(u,{cache:'reload'});
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.add(neuf('./'));await Promise.all(F.map(u=>c.add(neuf(u)).catch(()=>{})))}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>/^ma-journee-[0-9]+$/.test(k)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const vide=()=>new Response('<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ma journée</title><body style="font:18px/1.5 -apple-system,sans-serif;padding:80px 24px;background:#ebeaef;color:#16161a"><h1 style="font-size:26px">Pas encore prête sans connexion</h1><p>Ouvre l’appli une fois avec Internet. Ensuite, elle marchera partout. Tes données sont toujours là.</p>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
