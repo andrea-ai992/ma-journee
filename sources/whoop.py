@@ -11,8 +11,8 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
   let ret=null;try{const p=new URLSearchParams(location.search);if(p.has('state')&&(p.has('code')||p.has('error'))){ret={etat:p.get('state'),code:p.get('code')||'',ici:localStorage.getItem(KL)===p.get('state')};history.replaceState(null,'',location.pathname)}}catch{}
   try{const x=JSON.parse(localStorage.getItem(K));if(x?.jours&&x.id===CPT.moi().id)c=x}catch{}
   const on=()=>CPT.on()&&!!c?.jours,garde=()=>{try{c?localStorage.setItem(K,JSON.stringify(c)):localStorage.removeItem(K)}catch{}};
-  const redraw=()=>{if(!ready)return;if($('dlg').open){if(['wh','whl'].includes(U.dlg?.kind)&&!typing())open(U.dlg.kind,U.dlg.id)}else render()};
-  async function lit(force){if(!CPT.on()||occ||!navigator.onLine||CPT.moi().perdu||!force&&(!c||Date.now()-Math.max(essai,num(c.at))<9e5))return;
+  const redraw=()=>{if(!ready)return;if($('dlg').open){if(['wh','whl'].includes(U.dlg?.kind)&&!typing())open(U.dlg.kind,U.dlg.id)}else if(!typing())render()};
+  async function lit(force){if(!CPT.on()||occ||!navigator.onLine||CPT.moi().perdu||!force&&(!c||Date.now()-Math.max(essai,num(c.at))<3e5))return;
     occ=true;essai=Date.now();err='';if(force)redraw();
     try{const j=await CPT.relais({a:'lire'});if(!CPT.mine())return;if(j.relie)c={id:CPT.moi().id,at:Date.now(),jours:Object.fromEntries(Object.entries(j.jours||{}).filter(([k])=>k>=add(today(),-13))),seances:arr(j.seances).filter(x=>x?.d>=add(today(),-13)),corps:j.corps};else{c=j.perdu?{id:CPT.moi().id,perdu:1}:null}garde();if(j.relie)plein=1;if(j.relie||j.perdu)localStorage.removeItem(KL);if(!!S.prefs.whoop?.on!==!!j.relie)put('prefs','whoop',{...S.prefs.whoop,on:!!j.relie})}
     catch(e){err=e.known?e.message:'Connexion impossible. Vérifie ton réseau et réessaie.'}finally{occ=false}redraw()}
@@ -21,18 +21,21 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
   let plein=0;const auto=()=>S.prefs.whoop?.auto!==false,non=()=>S.prefs.whoop?.non||[],long=s=>Math.round(s.t/60)*60;
   const HS={meditation:/^medit/,breathwork:/^respir/,stretching:/etir/,sauna:/^sauna/,'ice bath':/bain froid/,'massage therapy':/^massage/},brut=s=>String(s||'').toLowerCase().replace(/[-_ ]+/g,' ').trim();
   const pour=(s,n)=>{const p=spT(n);return{wh:s.id,date:s.d,t:long(s),...(s.m>0&&p.u?{dist:p.u==='m'?Math.round(s.m):Math.round(s.m/10)/100}:{}),...(s.dplus>0&&p.d?{dplus:s.dplus}:{}),...(n==='Golf'?{k:s.t<5400?'Entraînement':'Parcours'}:{})}};
+  // Whoop n'a pas donné le sport : la séance est gardée quand même, sous ce nom, et prend celui d'un rendez-vous ou d'une tâche de sport au même moment.
+  const INC='Activité',prevu=s=>{const a=min(s.h),z=a+s.t/60;return a===null?null:[...evOn(s.d).map(e=>[num(e.s),num(e.e),e.name]),...L('tasks').filter(t=>t.date===s.d&&!t.act&&Number.isFinite(t.start)).map(t=>[t.start,t.start+num(t.dur),t.name])].filter(x=>x[0]<z&&Math.max(x[1],x[0]+30)>a).map(x=>spFind(x[2])).find(Boolean)||null};
   const min=t=>{const m=/^([0-9]{2}):([0-9]{2})$/.exec(t||'');return m?m[1]*60+ +m[2]:null};
   function remplit(){if(!ready||!on()||!auto()||!plein||!SY.pret()||$('dlg').open&&$('dlg').querySelector('form')||!CPT.mine())return;plein=0;
     const a=add(today(),-13),z=today(),M={},plus=(d,h,n)=>{if(n>0&&d>=a&&d<=z){const m=M[d]||={};m[h.id]=Math.round(((m[h.id]||0)+n)*100)/100}},H=habits().filter(h=>h.kind!=='limit');let neuf=0;
     for(const s of arr(c.seances).filter(s=>s&&s.d>=a&&s.d<=z).sort((p,q)=>p.d+p.h<q.d+q.h?-1:1)){
       const r=HS[brut(s.sport)];if(r){if(s.t>=60)for(const h of H)if(r.test(flat(h.name)))plus(s.d,h,h.unit==='min'?Math.round(s.t/60):1);continue}
-      let x=L('sessions').find(x=>x.wh===s.id);const n=x?.sport||nom(s.sport);if(!n||s.t<600||!x&&non().includes(s.id))continue;
-      if(!x&&(n!=='Marche'||s.t>=1800)){const o=pour(s,n),dj=sess().find(x=>x.date===s.d&&x.sport===n&&!x.wh);
+      let x=L('sessions').find(x=>x.wh===s.id);const vu0=x?.sport===INC,n=x&&!vu0?x.sport:nom(s.sport)||prevu(s)||INC;if(s.t<600||!x&&non().includes(s.id))continue;
+      const proche=sess().find(q=>q.date===s.d&&!q.wh&&(n===INC?num(q.t)&&Math.abs(q.t/s.t-1)<.35:q.sport===n));
+      if(!x||vu0&&(n!==INC||proche)){const o=pour(s,n),dj=proche;if(vu0&&dj)put('sessions',x.id,null);
         if(dj){const{id,...y}=dj;for(const k of['t','dist','dplus'])if(!num(y[k])&&o[k])y[k]=o[k];put('sessions',id,{...y,wh:s.id})}
         else{put('sessions','wh-'+s.id,{sport:n,at:dt(s.d).getTime()+(min(s.h)||0)*60000,...o});neuf++}
         x={...S.sessions[dj?.id||'wh-'+s.id]};
         const t=L('tasks').find(t=>t.date===s.d&&!t.done&&!t.act&&spFind(t.name)===n);if(t){const{id,...y}=t;put('tasks',id,{...y,done:true})}}
-      const y=x||{sport:n,...pour(s,n)},hs=n==='Marche'?H.filter(h=>spOf(h)==='Marche'):[habFor(n,y.k)].filter(Boolean);for(const h of hs)plus(s.d,h,habN(h,y))}
+      const y=x||{sport:n,...pour(s,n)},hs=y.sport===INC?[]:n==='Marche'&&y.sport==='Marche'?H.filter(h=>spOf(h)==='Marche'):[habFor(y.sport,y.k)].filter(Boolean);for(const h of hs)plus(s.d,h,habN(h,y))}
     for(const[d,x]of Object.entries(c.jours))for(const h of H){const f=flat(h.name||''),u=h.unit||'',T=hT(h);
       if(/dormir|sommeil/.test(f)&&ok(x.dort)){if(u==='h')plus(d,h,Math.round(x.dort/6)/10);else if(u==='min')plus(d,h,x.dort)}
       else if(/^sieste/.test(f)&&x.sieste)plus(d,h,u==='min'?x.sieste:1);
@@ -40,14 +43,14 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
       else if(!u&&T!==null&&/^(me |se )?lever/.test(f)&&!/chaise/.test(f)){const m=min(x.lever);if(m!==null&&m<=T+15)plus(d,h,1)}}
     for(const s of L('sessions'))if(!s.wh&&s.hab&&s.sport!=='Marche'&&M[s.date]?.[s.hab.id])plus(s.date,{id:s.hab.id},num(s.hab.n)); // séance notée à la main le même jour
     for(let d=a;d<=z;d=add(d,1)){const o=S.days[d]||{},w={};for(const k of Object.keys(M[d]||{}).sort())if(!o.wn?.[k])w[k]=M[d][k];if(JSON.stringify(w)!==JSON.stringify(o.w||{}))put('days',d,{...o,w})}
-    if(!$('dlg').open)render();if(neuf&&!$('dlg').open)offer('Whoop : '+neuf+(neuf>1?' séances ajoutées':' séance ajoutée')+' au carnet',null,'tab:sport')}
+    if(!$('dlg').open&&!typing())render();if(neuf&&!$('dlg').open)offer('Whoop : '+neuf+(neuf>1?' séances ajoutées':' séance ajoutée')+' au carnet',null,'tab:sport')}
   setInterval(remplit,1500);
   const col=n=>n>=67?'#36b37e':n>=34?'#ffc531':'#da2c30',mot=n=>n>=67?'haute':n>=34?'moyenne':'basse';
   // Noms des sports chez Whoop, vers ceux du carnet.
   const SP={running:'Course à pied','trail running':'Trail',cycling:'Vélo','mountain biking':'VTT',spin:'Vélo d’appartement',spinning:'Vélo d’appartement','assault bike':'Vélo d’appartement',walking:'Marche','dog walking':'Marche',hiking:'Randonnée','hiking/rucking':'Randonnée',rucking:'Randonnée',golf:'Golf',swimming:'Natation',weightlifting:'Musculation',powerlifting:'Haltérophilie','functional fitness':'Cross-training',hiit:'HIIT','strength trainer':'Musculation',yoga:'Yoga','hot yoga':'Yoga',pilates:'Pilates',barre:'Barre',barre3:'Barre',gymnastics:'Gymnastique',dance:'Danse',tennis:'Tennis',padel:'Padel','paddle tennis':'Padel',badminton:'Badminton',squash:'Squash','table tennis':'Tennis de table',pickleball:'Pickleball',soccer:'Football',football:'Football américain',basketball:'Basket',rugby:'Rugby',handball:'Handball',volleyball:'Volley','ice hockey':'Hockey','field hockey':'Hockey',baseball:'Baseball',boxing:'Boxe',kickboxing:'Kickboxing','martial arts':'Arts martiaux','jiu jitsu':'Jiu-jitsu',judo:'Judo',fencing:'Escrime','rock climbing':'Escalade',climbing:'Escalade',rowing:'Rameur',triathlon:'Triathlon',skateboarding:'Skate','inline skating':'Roller',surfing:'Surf',paddleboarding:'Paddle',kayaking:'Kayak',sailing:'Voile','kite boarding':'Kitesurf',diving:'Plongée','water polo':'Water-polo',skiing:'Ski','cross country skiing':'Ski de fond',snowboarding:'Snowboard','ice skating':'Patinage','horseback riding':'Équitation','jumping rope':'Corde à sauter'};
   const nom=s=>SP[String(s||'').toLowerCase().replace(/[-_ ]+/g,' ').trim()]||'';
   // Séances que l'appli ne range pas seule (sport inconnu, ou remplissage arrêté). Au moins 10 minutes, sur 7 jours.
-  const neuves=()=>on()?arr(c.seances).filter(s=>s&&!HS[brut(s.sport)]&&(!auto()||!nom(s.sport))&&s.t>=600&&s.d>=add(today(),-7)&&s.d<=today()&&!non().includes(s.id)&&!sess().some(x=>x.wh===s.id||x.date===s.d&&nom(s.sport)&&x.sport===nom(s.sport))).sort((a,z)=>a.d+a.h<z.d+z.h?1:-1).slice(0,4):[];
+  const neuves=()=>on()&&auto()?L('sessions').filter(s=>s.wh&&s.sport===INC&&s.date>=add(today(),-30)).sort((a,z)=>num(z.at)-num(a.at)).slice(0,6).map(s=>({id:s.wh,d:s.date,h:T(heure(s)||0),t:num(s.t),sport:'',m:arr(c.seances).find(x=>x.id===s.wh)?.m})):on()?arr(c.seances).filter(s=>s&&!HS[brut(s.sport)]&&(!auto()||!nom(s.sport))&&s.t>=600&&s.d>=add(today(),-7)&&s.d<=today()&&!non().includes(s.id)&&!sess().some(x=>x.wh===s.id||x.date===s.d&&nom(s.sport)&&x.sport===nom(s.sport))).sort((a,z)=>a.d+a.h<z.d+z.h?1:-1).slice(0,4):[];
   const hm=m=>Math.floor(m/60)+' h '+pad(m%60),J=d=>c?.jours?.[d]||null,ok=x=>x!==null&&x!==undefined;
   // Les trois essentiels, en grands cercles : la couleur et le remplissage se lisent sans les chiffres.
   const CS='#6d5ce8',CE='#2f86e0';
@@ -61,11 +64,13 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
   const bloc=(v,c,t,g,l)=>`<section class="card hpb"><div class="hpv"><strong style="--c:${c}">${v}</strong>${t?`<span class="dim">${t}</span>`:''}</div>${g}${l}</section>`;
   const phases=x=>{const a=[['Profond',x.profond,'#3b2fb0'],['Paradoxal',x.rem,'#6d5ce8'],['Léger',x.leger,'#b9b1f5'],['Éveillé',x.eveil,'#d5d4dd']].filter(z=>z[1]>0);return a.length?`<div class="hpp"><div>${a.map(([,v,c])=>`<i style="flex:${v};background:${c}"></i>`).join('')}</div><ul>${a.map(([n,v,c])=>`<li><i style="background:${c}"></i><span>${n}</span><b>${hm(v)}</b></li>`).join('')}</ul></div>`:''};
   const quand=()=>{const a=new Date(c.at),d=ymd(a);return(d===today()?'à ':'le '+fmt(d,{day:'numeric',month:'long'})+' à ')+T(a.getHours()*60+a.getMinutes())};
-  addEventListener('pageshow',()=>vu());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vu()});addEventListener('online',()=>vu());
+  addEventListener('pageshow',()=>vu());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vu()});addEventListener('online',()=>vu());setInterval(()=>{if(document.visibilityState==='visible')vu()},6e4);
   setInterval(()=>{if(document.visibilityState==='visible'&&ready&&(c||S.prefs.whoop?.on))lit(!c&&Date.now()-essai>9e5)},2e4);
   // Un lien commencé ici a pu se terminer dans une autre fenêtre.
   function vu(){if(!ready)return;let l=null;try{l=localStorage.getItem(KL)}catch{}lit(!!l&&!ret||!c&&!!S.prefs.whoop?.on)}
-  return{on,neuves,nom,pour:(id,n)=>{const s=arr(c?.seances).find(s=>s.id===id);return s?pour(s,n):{}},refait(){if(c?.jours&&Date.now()-num(c.at)<36e5)plein=1},
+  // Heure de début d'une séance venue de Whoop, en minutes.
+  const heure=s=>{const x=new Date(num(s.at)),m=Math.round((x-dt(s.date))/6e4);return s.wh&&m>=0&&m<1440?m:null};
+  return{on,neuves,nom,pour:(id,n)=>{const s=arr(c?.seances).find(s=>s.id===id);return s?pour(s,n):{}},INC,heure,refait(){if(c?.jours&&Date.now()-num(c.at)<36e5)plein=1},
     oublie(id){const vus=new Set(arr(c?.seances).map(s=>s.id));put('prefs','whoop',{...S.prefs.whoop,non:[...non().filter(x=>!c?.jours||vus.has(x)),id].slice(-300)})},
     ligne(id){const s=on()&&id&&arr(c.seances).find(s=>s.id===id);if(!s)return'';const l=[ok(s.effort)&&'effort '+fr(s.effort)+' sur 21',ok(s.fcm)&&'cœur à '+s.fcm+' en moyenne',ok(s.fcx)&&s.fcx+' au maximum',ok(s.kcal)&&s.kcal+' kcal'].filter(Boolean);return l.length?`<p class="card dim">Whoop : ${esc(l.join(', '))}.</p>`:''},
     bilan(){if(!on())return'';const t=today(),m=(g,a,z)=>{const l=[];for(let d=a;d<=z;d=add(d,1)){const v=g(J(d)||{});if(ok(v))l.push(v)}return l.length?l.reduce((p,q)=>p+q,0)/l.length:null},A=[['Récupération',k=>k.rec,v=>Math.round(v)+' %'],['Sommeil',k=>k.dort,v=>hm(Math.round(v))],['Effort',k=>k.effort,v=>fr(Math.round(v*10)/10)]].map(([n,g,f])=>[n,m(g,add(t,-6),t),m(g,add(t,-13),add(t,-7)),f]);
@@ -81,7 +86,7 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
     lit,regl:()=>!CPT.on()?'':go1('whl',on()?'Whoop relié':'Relier Whoop',c?.perdu?'<span class="bad">À relier de nouveau</span>':on()?'Récupération, sommeil et effort sur l’accueil':'Récupération, sommeil, effort et séances dans Ma journée'),
     tuile(d){if(CPT.on()&&c?.perdu)return go1('whl','Whoop à relier de nouveau','L’accès s’est arrêté');if(!on())return'';const x=J(d);if(!x&&d!==today())return'';
       return`<section class="card hp" aria-label="Whoop">${trois(x||{},d)}</section>`},
-    sport(){const l=neuves();return l.length?`<section><h2>Vu par Whoop</h2><div class="hb">${l.map(s=>{const n=nom(s.sport)||'Autre sport';return`<div class="row">${b('wha:'+s.id,`<span class="chip">${ico(spI(n))}</span><span class="f"><b>${esc(nom(s.sport)||'Quel sport ?')}</b><br><span class="dim sm">${esc(cap(fmt(s.d,{weekday:'long'})))} à ${esc(s.h)}, ${esc(hms(Math.round(s.t/60)*60))}${s.m?', '+fr(s.m/1000)+' km':''}</span></span><span class="lk" style="align-self:center">${nom(s.sport)?'Ajouter':'Choisir'}</span>`,'txt f row',`style="min-height:64px"`)}${b('whn:'+s.id,'×','sq rd','aria-label="Ne pas ajouter cette séance"')}</div>`}).join('')}</div></section>`:''},
+    sport(){const l=neuves();return l.length?`<section><h2>${auto()?'Quel sport était-ce ?':'Vu par Whoop'}</h2><div class="hb">${l.map(s=>{const n=nom(s.sport)||'Autre sport';return`<div class="row">${b('wha:'+s.id,`<span class="chip">${ico(spI(n))}</span><span class="f"><b>${esc(nom(s.sport)||'Quel sport ?')}</b><br><span class="dim sm">${esc(cap(fmt(s.d,{weekday:'long'})))} à ${esc(s.h)}, ${esc(hms(Math.round(s.t/60)*60))}${s.m?', '+fr(s.m/1000)+' km':''}</span></span><span class="lk" style="align-self:center">${nom(s.sport)?'Ajouter':'Choisir'}</span>`,'txt f row',`style="min-height:64px"`)}${b('whn:'+s.id,'×','sq rd','aria-label="Ne pas ajouter cette séance"')}</div>`}).join('')}</div></section>`:''},
     detail(d){if(!on())return'';const x=J(d)||{},t=today(),w=c.corps||{},n=['r','s','e'].includes(U.wm)?U.wm:'r',rien='<p class="dim">'+(d===t?'Ça arrive après ton réveil, quand ton bracelet a envoyé la nuit.':'Rien pour ce jour-là.')+'</p>';
       const B={r:()=>bloc(ok(x.rec)?x.rec+' %':'–',ok(x.rec)?col(x.rec):'#c4c3cd',x.calib?'Whoop apprend encore à te connaître':moy(d,k=>k.rec,x.rec,v=>Math.round(v)+' %',4),(ok(x.rec)?'':rien)+barres(d,k=>k.rec,100,col,v=>v+' %'),cases([['Variabilité cardiaque',x.vfc,'ms'],['Cœur au repos',x.repos,'bpm'],['Respiration',x.resp,'/min'],['Oxygène dans le sang',x.spo2,'%'],['Température de la peau',x.peau,'°C']])),
         s:()=>bloc(ok(x.dort)?hm(x.dort):'–',CS,moy(d,k=>k.dort,x.dort,v=>hm(Math.round(v)),15),(ok(x.dort)?'':rien)+barres(d,k=>k.dort,600,()=>CS,hm)+phases(x),cases([['Besoin estimé',ok(x.besoin)?hm(x.besoin):null],['Performance',x.perf,'%'],['Régularité',x.regul,'%'],['Sieste',ok(x.sieste)?hm(x.sieste):null]])),
@@ -102,12 +107,13 @@ const WH=(()=>{const K='ma-journee-whoop',KL='ma-journee-whoop-lien';let c=null,
       return h('Relier ton Whoop ?')+`<p>Tes données Whoop seront visibles dans le compte Ma journée de <b>${esc(ret.qui)}</b>.</p><p class="dim">Continue seulement si ce compte est le tien.</p>${b('whf','Oui, c’est mon compte','go','type="button"')}${b('close','Non, annuler','','type="button"')}</div>`}}})();
 // ---- mise à jour automatique""")
 r("const F={","const F={\nwh(d){return WH.detail(d)},whl(){return WH.reglages()},whr(){return WH.retour()},")
-r("const A={","const A={\nwh(d){open('wh',d);WH.vise('wh:'+d)},whs(v){const[k,d]=v.split('/');U.wm=k;open('wh',d);WH.vise('whs:'+v)},whl(){WH.lit(1);open('whl','1')},whm(){WH.lit(1)},who(){WH.lien($('whe'))},whf(){WH.fin()},whx(){const q=document.querySelector('[data-a=whx]');if(!U.sure){U.sure=1;q.textContent='Appuie encore pour confirmer';return}WH.couper($('whe'))},\nwhn(id){WH.oublie(id)},wau(v){put('prefs','whoop',{...S.prefs.whoop,auto:!!v});WH.refait();open('whl','1')},\nwha(id){const s=WH.seance(id);if(!s)return;const n=WH.nom(s.sport);U.ps=WH.pour(id,n);if(n){U.kp=0;U.sn=n;open('sess','')}else{U.kp=1;open('sport','1')}},")
+r("const A={","const A={\nwh(d){open('wh',d);WH.vise('wh:'+d)},whs(v){const[k,d]=v.split('/');U.wm=k;open('wh',d);WH.vise('whs:'+v)},whl(){WH.lit(1);open('whl','1')},whm(){WH.lit(1)},who(){WH.lien($('whe'))},whf(){WH.fin()},whx(){const q=document.querySelector('[data-a=whx]');if(!U.sure){U.sure=1;q.textContent='Appuie encore pour confirmer';return}WH.couper($('whe'))},\nwhn(id){WH.oublie(id);if(S.sessions['wh-'+id]?.sport===WH.INC)put('sessions','wh-'+id,null)},wau(v){put('prefs','whoop',{...S.prefs.whoop,auto:!!v});WH.refait();open('whl','1')},\nwha(id){const s=WH.seance(id),o=S.sessions['wh-'+id];if(!s&&!o)return;const n=s&&WH.nom(s.sport);U.ps=s?WH.pour(id,n):{wh:id,date:o.date,t:o.t};if(n){U.kp=0;U.sn=n;open('sess','')}else{U.kp=1;open('sport','1')}},")
 r("${!id&&U.ps&&!U.ps.from?b('pasp'","${!id&&U.ps&&!U.ps.from&&!U.ps.wh?b('pasp'")
-r("const s={sport:sp,date:d,at:o?.at||Date.now()},set=","const s={sport:sp,date:d,at:o?.at||Date.now()},wh=o?o.wh:U.ps?.wh,set=")
+r("const s={sport:sp,date:d,at:o?.at||Date.now()},set=","const s={sport:sp,date:d,at:o?.at||S.sessions['wh-'+U.ps?.wh]?.at||Date.now()},wh=o?o.wh:U.ps?.wh,set=")
 r("set('k',ck('k'));set('t',secs(f));","set('wh',wh);set('k',ck('k'));set('t',secs(f));")
 # Sport choisi pour une séance Whoop sans nom.
-r("note:c.note||'',txt:c.txt,","note:c.note||'',txt:c.txt,...(c.wh?WH.pour(c.wh,n):{}),")
+r("note:c.note||'',txt:c.txt,","note:c.note||'',txt:c.txt,...(c.wh?{wh:c.wh,...WH.pour(c.wh,n)}:{}),")
+r("seance(id){open('sess',id)}","seance(id){const s=S.sessions[id];if(s?.wh&&s.sport===WH.INC)A.wha(s.wh);else open('sess',id)}")
 # Une habitude vaut le plus grand des deux : ce que la personne a noté, ou ce que Whoop a vu. Une correction à la baisse est gardée.
 r("const val=(h,d)=>num(S.days[d]?.v?.[h.id]),","const val=(h,d)=>Math.max(num(S.days[d]?.v?.[h.id]),num(S.days[d]?.w?.[h.id])),")
 r("const v=num(S.days[d]?.v?.[g.habit]);","const v=val({id:g.habit},d);")
@@ -119,6 +125,9 @@ r("const id=U.dlg.id;unHab(S.sessions[id]);put('sessions',id,null);","const id=U
 r("${body}${rad('eff'","${body}${WH.ligne(s.wh)}${rad('eff'")
 r("if(st)return top+V.mois();","if(st)return top+WH.bilan()+V.mois();")
 r("  return{on:()=>!!cfg,court,","  return{on:()=>!!cfg,pret:()=>!!last&&!busy,court,")
+# Une séance faite se voit aussi dans les activités du jour (accueil) et à son heure dans l'agenda.
+r("const actL=l=>l.length?`<div class=\"tk\">${l.map(t=>","const faitOn=d=>[...sess().filter(s=>s.date===d).reverse(),...actOn(d)],actL=l=>l.length?`<div class=\"tk\">${l.map(t=>t.sport?`<div class=\"row\">${b('seance:'+t.id,`<b style=\"font-weight:600\">${esc(t.sport)}</b><br><span class=\"dim sm\">${esc(t.wh&&t.sport===WH.INC?[hms(t.t),'touche pour choisir le sport'].join(', '):sum(t)||'Séance faite')}</span>`,'txt f','style=\"min-height:56px;line-height:1.35;overflow-wrap:anywhere\"')}<span aria-label=\"Fait\" role=\"img\" style=\"padding:0 14px;font-weight:700\">✓</span></div>`:")
+r("E.forEach(p=>{const q=E.find(","for(const s of sess())if(s.date===x&&WH.heure(s)!==null){const a=WH.heure(s);E.push({s:a,z:a+num(s.t)/60,n:s.sport,c:HC.turquoise,a:'seance:'+s.id,u:sum(s)||(num(s.t)?hms(s.t):''),ok:true})}E.forEach(p=>{const q=E.find(")
 # Accueil : tout en haut, avant les widgets. Sport : avant le contenu habituel. Réglages : après le compte.
 r('<div class="cols"><div><div class="wgs">','<div class="cols"><div>${WH.tuile(d)}<div class="wgs">')
 r("""+ Noter','go','style="min-height:44px"')}</div>`;""","""+ Noter','go','style="min-height:44px"')}</div>`+WH.sport();""")

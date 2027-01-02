@@ -42,7 +42,7 @@ const LV=(()=>{const svg=d=>`<svg class="i" viewBox="0 0 20 20" aria-hidden="tru
     ${prioB(d,t?'Le plus important':'Priorités de ce jour')}
     ${t&&wait?`<section class="card orgc"><div class="f"><b>${wait} chose${wait>1?'s':''} à caser</b><br><span class="dim sm">${lb(plan(d,new Set()).free)}</span></div>${b('org:'+d,'Organiser','go')}</section>`:''}
     ${buts()}${t?sept():''}${t?wSport():''}${yn?carte('Ta note d’hier','',`<p class="dim" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(yn.slice(0,400))}</p>`):''}
-    ${(l=>l.length?`<section><div class="row sp"><h2>Fait en plus</h2>${b('act:','+ Noter','pill','aria-label="Noter une autre activité"')}</div>${actL(l)}</section>`:go1('act:','Noter une activité ponctuelle','Kiné, médecin, massage… sans créer d’habitude'))(actOn(d))}
+    ${(l=>l.length?`<section><div class="row sp"><h2>Activités</h2>${b('act:','+ Noter','pill','aria-label="Noter une autre activité"')}</div>${actL(l)}</section>`:go1('act:','Noter une activité ponctuelle','Kiné, médecin, massage… sans créer d’habitude'))(faitOn(d))}
     ${habits().length?'':b('habit:','+ Ajouter une habitude','go')}`};
   // ---- autres écrans : l'en-tête est refait, le contenu garde ses boutons
   const pick=(v,a)=>{const x=v.querySelector(`[data-a="${a}"]`);if(!x)return'';const t=x.textContent.trim();if(FL[t])x.innerHTML=FL[t];return x.outerHTML},mur=(v,n,h)=>{for(let i=0;i<n;i++)v.firstElementChild?.remove();v.insertAdjacentHTML('afterbegin',h)};
