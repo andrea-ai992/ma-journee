@@ -4,7 +4,7 @@ const LK=(()=>{
   const F={lever:['Lever',[121,139,176],.34,'bleu'],aurore:['Aurore',[55,102,130],.24,'vert'],dunes:['Dunes',[142,152,183],.38,'orange'],mer:['Mer',[146,134,162],.49,'jaune'],brume:['Brume',[106,135,164],.51,'bleu'],nuit:['Nuit',[38,48,84],.1,'violet']},IM=Object.keys(F),NU='linear-gradient(#263054,#151a30 55%,#0c0f1e)';
   const CO2={bleu:['Bleu','#a5d4ff'],vert:['Vert','#8df0c0'],orange:['Orange','#ffc08a'],jaune:['Jaune','#ffe08a'],violet:['Violet','#cabfff'],rose:['Rose','#ffb8d9']},VO=[['clair','Clair',-.12],['','Normal',0],['sombre','Sombre',.18]];
   const PG=[['org','Organiser','M10 2l2 6l6 2l-6 2l-2 6l-2-6l-6-2l6-2z'],['goals','Objectifs','M5 18V3h10l-2 4l2 4H5'],['reg','Réglages','M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4']],PL=['vite','Ajout rapide','M10 4v12M4 10h12'],MAX=6,DEF=()=>[...TABS.map(x=>x[0]),'vite'],TOUT=()=>[...TABS,...PG,PL];
-  const BL={forme:'Ta forme',haut:'Prochain rendez-vous et compteur',coches:'À cocher aujourd’hui',tard:'Plus tard aujourd’hui',rts:'Routines',lim:'À limiter',prio:'Le plus important',org:'Choses à caser',buts:'Tes objectifs',sept:'7 prochains jours',sport:'Sport de la semaine',note:'Ta note d’hier',act:'Fait en plus'};
+  const BL={forme:'Ta forme',haut:'Prochain rendez-vous et compteur',coches:'À cocher aujourd’hui',act:'Activités',tard:'Plus tard aujourd’hui',rts:'Routines',lim:'À limiter',prio:'Le plus important',org:'Choses à caser',buts:'Tes objectifs',sept:'7 prochains jours',sport:'Sport de la semaine',note:'Ta note d’hier'};
   const g=()=>{const x=S.prefs.look;return x&&typeof x==='object'?x:{}},met=o=>put('prefs','look',{...strip(g()),...o});
   let ph=null,lu='',vu='',tire=0,occ='';
   const uniq=(l,ok)=>[...new Set(arr(l))].filter(x=>ok.includes(x));

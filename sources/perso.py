@@ -26,5 +26,5 @@ c("</section>`:''}\n    ${lim.length?","</section>`:'',\n    lim:lim.length?")
 c("'coches'):''}\n    ${prioB(d,t?'Le plus important':'Priorités de ce jour')}\n    ${t&&wait?","'coches'):'',\n    prio:prioB(d,t?'Le plus important':'Priorités de ce jour'),\n    org:t&&wait?")
 c("'Organiser','go')}</section>`:''}\n    ${buts()}${t?sept():''}${t?wSport():''}${yn?","'Organiser','go')}</section>`:'',\n    buts:buts(),sept:t?sept():'',sport:t?wSport():'',note:yn?")
 c("</p>`):''}\n    ${(l=>","</p>`):'',\n    act:(l=>")
-c("(actOn(d))}\n","(actOn(d))})}\n")
+c("(faitOn(d))}\n","(faitOn(d))})}\n")
 s=s[:h]+bl+s[z:]
